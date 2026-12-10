@@ -1,59 +1,453 @@
 {
  "cats": [
-  {"id": "lavash", "uz": "Lavash va tvister", "ru": "Лаваш и твистер", "sort": 0},
-  {"id": "burger", "uz": "Burgerlar", "ru": "Бургеры", "sort": 10},
-  {"id": "pizza", "uz": "Pizza", "ru": "Пицца", "sort": 20},
-  {"id": "sets", "uz": "Setlar", "ru": "Сеты", "sort": 30},
-  {"id": "haggi", "uz": "Haggi, longer, sendvich", "ru": "Хагги, лонгер, сэндвич", "sort": 40},
-  {"id": "hotdog", "uz": "Hot-dog", "ru": "Хот-доги", "sort": 50},
-  {"id": "snack", "uz": "Sneklar", "ru": "Снеки", "sort": 60},
-  {"id": "sauce", "uz": "Souslar", "ru": "Соусы", "sort": 70}
+  {
+   "id": "lavash",
+   "uz": "Lavash va tvister",
+   "ru": "Лаваш и твистер",
+   "sort": 0
+  },
+  {
+   "id": "burger",
+   "uz": "Burgerlar",
+   "ru": "Бургеры",
+   "sort": 10
+  },
+  {
+   "id": "pizza",
+   "uz": "Pizza",
+   "ru": "Пицца",
+   "sort": 20
+  },
+  {
+   "id": "sets",
+   "uz": "Setlar",
+   "ru": "Сеты",
+   "sort": 30
+  },
+  {
+   "id": "haggi",
+   "uz": "Haggi, longer, sendvich",
+   "ru": "Хагги, лонгер, сэндвич",
+   "sort": 40
+  },
+  {
+   "id": "hotdog",
+   "uz": "Hot-dog",
+   "ru": "Хот-доги",
+   "sort": 50
+  },
+  {
+   "id": "snack",
+   "uz": "Sneklar",
+   "ru": "Снеки",
+   "sort": 60
+  },
+  {
+   "id": "sauce",
+   "uz": "Souslar",
+   "ru": "Соусы",
+   "sort": 70
+  }
  ],
  "items": [
-  {"id": "twister", "cat": "lavash", "uz": "Tvister", "ru": "Твистер", "price": 36000, "tag": "new", "sort": 0},
-  {"id": "lv-tandir", "cat": "lavash", "uz": "Tandir lavash, katta", "ru": "Тандыр-лаваш, большой", "price": 38000, "sort": 1},
-  {"id": "lv-beef", "cat": "lavash", "uz": "Lavash mol go‘shti, katta", "ru": "Лаваш с говядиной, большой", "price": 35000, "sort": 2},
-  {"id": "lv-beef-cheese", "cat": "lavash", "uz": "Lavash mol go‘shti, sirli", "ru": "Лаваш с говядиной и сыром", "price": 38000, "sort": 3},
-  {"id": "lv-beef-mini", "cat": "lavash", "uz": "Lavash mol go‘shti, mini", "ru": "Лаваш с говядиной, мини", "price": 23000, "sort": 4},
-  {"id": "lv-chicken", "cat": "lavash", "uz": "Lavash tovuqli, katta", "ru": "Лаваш с курицей, большой", "price": 31000, "sort": 5},
-  {"id": "lv-chicken-cheese", "cat": "lavash", "uz": "Lavash tovuqli, sirli", "ru": "Лаваш с курицей и сыром", "price": 34000, "sort": 6},
-  {"id": "lv-chicken-mini", "cat": "lavash", "uz": "Lavash tovuqli, mini", "ru": "Лаваш с курицей, мини", "price": 21000, "sort": 7},
-  {"id": "bg-hamburger", "cat": "burger", "uz": "Gamburger", "ru": "Гамбургер", "price": 34000, "sort": 0},
-  {"id": "bg-cheese", "cat": "burger", "uz": "Chizburger", "ru": "Чизбургер", "price": 37000, "sort": 1},
-  {"id": "bg-double", "cat": "burger", "uz": "Dabl-burger", "ru": "Дабл-бургер", "price": 47000, "sort": 2},
-  {"id": "bg-double-cheese", "cat": "burger", "uz": "Dabl-chizburger", "ru": "Дабл-чизбургер", "price": 50000, "sort": 3},
-  {"id": "bg-mega", "cat": "burger", "uz": "Mega burger", "ru": "Мега-бургер", "price": 50000, "sort": 4},
-  {"id": "bg-zinger", "cat": "burger", "uz": "Chicken zenger", "ru": "Чикен зингер", "price": 33000, "sort": 5},
-  {"id": "nb-beef", "cat": "burger", "uz": "Nonburger mol go‘shti, katta", "ru": "Нонбургер с говядиной, большой", "price": 33000, "sort": 6},
-  {"id": "nb-chicken", "cat": "burger", "uz": "Nonburger tovuqli, katta", "ru": "Нонбургер с курицей, большой", "price": 32000, "sort": 7},
-  {"id": "pz-donix-l", "cat": "pizza", "uz": "Donix pizza, katta", "ru": "Пицца Donix, большая", "price": 85000, "sort": 0},
-  {"id": "pz-donix-s", "cat": "pizza", "uz": "Donix pizza, kichik", "ru": "Пицца Donix, маленькая", "price": 55000, "sort": 1},
-  {"id": "pz-mix-l", "cat": "pizza", "uz": "Mix pizza, katta", "ru": "Пицца Микс, большая", "price": 79000, "sort": 2},
-  {"id": "pz-mix-s", "cat": "pizza", "uz": "Mix pizza, kichik", "ru": "Пицца Микс, маленькая", "price": 49000, "sort": 3},
-  {"id": "pz-pepperoni-l", "cat": "pizza", "uz": "Peperoni, katta", "ru": "Пепперони, большая", "price": 65000, "sort": 4},
-  {"id": "pz-pepperoni-s", "cat": "pizza", "uz": "Peperoni, kichik", "ru": "Пепперони, маленькая", "price": 38000, "sort": 5},
-  {"id": "pz-margherita-l", "cat": "pizza", "uz": "Margaritta, katta", "ru": "Маргарита, большая", "price": 58000, "sort": 6},
-  {"id": "pz-margherita-s", "cat": "pizza", "uz": "Margaritta, kichik", "ru": "Маргарита, маленькая", "price": 35000, "sort": 7},
-  {"id": "pz-cheese-l", "cat": "pizza", "uz": "Pishloqli pizza, katta", "ru": "Сырная пицца, большая", "price": 52000, "sort": 8},
-  {"id": "pz-cheese-s", "cat": "pizza", "uz": "Pishloqli pizza, kichik", "ru": "Сырная пицца, маленькая", "price": 35000, "sort": 9},
-  {"id": "set-bomba", "cat": "sets", "uz": "Bo‘mba set", "ru": "Сет «Бомба»", "comp_uz": "6 tasi 1 narxda", "comp_ru": "6 позиций по цене одной", "price": 107000, "sort": 0},
-  {"id": "hg-big", "cat": "haggi", "uz": "Haggi, katta", "ru": "Хагги, большой", "price": 40000, "sort": 0},
-  {"id": "hg-std", "cat": "haggi", "uz": "Haggi, standart", "ru": "Хагги, стандарт", "price": 26000, "sort": 1},
-  {"id": "lg-big", "cat": "haggi", "uz": "Longer, katta", "ru": "Лонгер, большой", "price": 35000, "sort": 2},
-  {"id": "lg-std", "cat": "haggi", "uz": "Longer, standart", "ru": "Лонгер, стандарт", "price": 25000, "sort": 3},
-  {"id": "club", "cat": "haggi", "uz": "Klab-sendvich", "ru": "Клаб-сэндвич", "price": 38000, "sort": 4},
-  {"id": "hd-plain", "cat": "hotdog", "uz": "Hot-dog oddiy", "ru": "Хот-дог обычный", "price": 12000, "sort": 0},
-  {"id": "hd-2x", "cat": "hotdog", "uz": "Hot-dog 2x", "ru": "Хот-дог 2x", "price": 15000, "sort": 1},
-  {"id": "hd-cheese", "cat": "hotdog", "uz": "Hot-dog pishloqli", "ru": "Хот-дог с сыром", "price": 21000, "sort": 2},
-  {"id": "hd-5x", "cat": "hotdog", "uz": "Hot-dog 5x", "ru": "Хот-дог 5x", "price": 28000, "sort": 3},
-  {"id": "sn-fries", "cat": "snack", "uz": "Fri", "ru": "Картофель фри", "price": 14000, "sort": 0},
-  {"id": "sn-country", "cat": "snack", "uz": "Jaydari kartoshka", "ru": "Картофель по-деревенски", "price": 15000, "sort": 1},
-  {"id": "sn-nuggets", "cat": "snack", "uz": "Naggets", "ru": "Наггетсы", "price": 20000, "sort": 2},
-  {"id": "sn-legs", "cat": "snack", "uz": "Oyoqcha", "ru": "Куриные ножки", "price": 25000, "sort": 3},
-  {"id": "sn-bites", "cat": "snack", "uz": "Bayts", "ru": "Байтс", "price": 25000, "sort": 4},
-  {"id": "sc-ketchup", "cat": "sauce", "uz": "Ketchup", "ru": "Кетчуп", "price": 3000, "sort": 0},
-  {"id": "sc-cheese", "cat": "sauce", "uz": "Pishloqli sous", "ru": "Сырный соус", "price": 3000, "sort": 1},
-  {"id": "sc-garlic", "cat": "sauce", "uz": "Sarimsoqli sous", "ru": "Чесночный соус", "price": 3000, "sort": 2},
-  {"id": "sc-jalapeno", "cat": "sauce", "uz": "Xalapeno", "ru": "Халапеньо", "price": 3000, "sort": 3}
+  {
+   "id": "twister",
+   "cat": "lavash",
+   "uz": "Tvister",
+   "ru": "Твистер",
+   "price": 36000,
+   "tag": "new",
+   "sort": 0,
+   "img": "img/m/twister.webp"
+  },
+  {
+   "id": "lv-tandir",
+   "cat": "lavash",
+   "uz": "Tandir lavash, katta",
+   "ru": "Тандыр-лаваш, большой",
+   "price": 38000,
+   "sort": 1,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-beef",
+   "cat": "lavash",
+   "uz": "Lavash mol go‘shti, katta",
+   "ru": "Лаваш с говядиной, большой",
+   "price": 35000,
+   "sort": 2,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-beef-cheese",
+   "cat": "lavash",
+   "uz": "Lavash mol go‘shti, sirli",
+   "ru": "Лаваш с говядиной и сыром",
+   "price": 38000,
+   "sort": 3,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-beef-mini",
+   "cat": "lavash",
+   "uz": "Lavash mol go‘shti, mini",
+   "ru": "Лаваш с говядиной, мини",
+   "price": 23000,
+   "sort": 4,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-chicken",
+   "cat": "lavash",
+   "uz": "Lavash tovuqli, katta",
+   "ru": "Лаваш с курицей, большой",
+   "price": 31000,
+   "sort": 5,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-chicken-cheese",
+   "cat": "lavash",
+   "uz": "Lavash tovuqli, sirli",
+   "ru": "Лаваш с курицей и сыром",
+   "price": 34000,
+   "sort": 6,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "lv-chicken-mini",
+   "cat": "lavash",
+   "uz": "Lavash tovuqli, mini",
+   "ru": "Лаваш с курицей, мини",
+   "price": 21000,
+   "sort": 7,
+   "img": "img/m/lavash.webp"
+  },
+  {
+   "id": "bg-hamburger",
+   "cat": "burger",
+   "uz": "Gamburger",
+   "ru": "Гамбургер",
+   "price": 34000,
+   "sort": 0,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "bg-cheese",
+   "cat": "burger",
+   "uz": "Chizburger",
+   "ru": "Чизбургер",
+   "price": 37000,
+   "sort": 1,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "bg-double",
+   "cat": "burger",
+   "uz": "Dabl-burger",
+   "ru": "Дабл-бургер",
+   "price": 47000,
+   "sort": 2,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "bg-double-cheese",
+   "cat": "burger",
+   "uz": "Dabl-chizburger",
+   "ru": "Дабл-чизбургер",
+   "price": 50000,
+   "sort": 3,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "bg-mega",
+   "cat": "burger",
+   "uz": "Mega burger",
+   "ru": "Мега-бургер",
+   "price": 50000,
+   "sort": 4,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "bg-zinger",
+   "cat": "burger",
+   "uz": "Chicken zenger",
+   "ru": "Чикен зингер",
+   "price": 33000,
+   "sort": 5,
+   "img": "img/m/burger.webp"
+  },
+  {
+   "id": "nb-beef",
+   "cat": "burger",
+   "uz": "Nonburger mol go‘shti, katta",
+   "ru": "Нонбургер с говядиной, большой",
+   "price": 33000,
+   "sort": 6,
+   "img": "img/m/nonburger.webp"
+  },
+  {
+   "id": "nb-chicken",
+   "cat": "burger",
+   "uz": "Nonburger tovuqli, katta",
+   "ru": "Нонбургер с курицей, большой",
+   "price": 32000,
+   "sort": 7,
+   "img": "img/m/nonburger.webp"
+  },
+  {
+   "id": "pz-donix-l",
+   "cat": "pizza",
+   "uz": "Donix pizza, katta",
+   "ru": "Пицца Donix, большая",
+   "price": 85000,
+   "sort": 0,
+   "img": "img/m/pz-donix.webp"
+  },
+  {
+   "id": "pz-donix-s",
+   "cat": "pizza",
+   "uz": "Donix pizza, kichik",
+   "ru": "Пицца Donix, маленькая",
+   "price": 55000,
+   "sort": 1,
+   "img": "img/m/pz-donix.webp"
+  },
+  {
+   "id": "pz-mix-l",
+   "cat": "pizza",
+   "uz": "Mix pizza, katta",
+   "ru": "Пицца Микс, большая",
+   "price": 79000,
+   "sort": 2,
+   "img": "img/m/pz-mix.webp"
+  },
+  {
+   "id": "pz-mix-s",
+   "cat": "pizza",
+   "uz": "Mix pizza, kichik",
+   "ru": "Пицца Микс, маленькая",
+   "price": 49000,
+   "sort": 3,
+   "img": "img/m/pz-mix.webp"
+  },
+  {
+   "id": "pz-pepperoni-l",
+   "cat": "pizza",
+   "uz": "Peperoni, katta",
+   "ru": "Пепперони, большая",
+   "price": 65000,
+   "sort": 4,
+   "img": "img/m/pz-pepperoni.webp"
+  },
+  {
+   "id": "pz-pepperoni-s",
+   "cat": "pizza",
+   "uz": "Peperoni, kichik",
+   "ru": "Пепперони, маленькая",
+   "price": 38000,
+   "sort": 5,
+   "img": "img/m/pz-pepperoni.webp"
+  },
+  {
+   "id": "pz-margherita-l",
+   "cat": "pizza",
+   "uz": "Margaritta, katta",
+   "ru": "Маргарита, большая",
+   "price": 58000,
+   "sort": 6,
+   "img": "img/m/pz-margherita.webp"
+  },
+  {
+   "id": "pz-margherita-s",
+   "cat": "pizza",
+   "uz": "Margaritta, kichik",
+   "ru": "Маргарита, маленькая",
+   "price": 35000,
+   "sort": 7,
+   "img": "img/m/pz-margherita.webp"
+  },
+  {
+   "id": "pz-cheese-l",
+   "cat": "pizza",
+   "uz": "Pishloqli pizza, katta",
+   "ru": "Сырная пицца, большая",
+   "price": 52000,
+   "sort": 8,
+   "img": "img/m/pz-cheese.webp"
+  },
+  {
+   "id": "pz-cheese-s",
+   "cat": "pizza",
+   "uz": "Pishloqli pizza, kichik",
+   "ru": "Сырная пицца, маленькая",
+   "price": 35000,
+   "sort": 9,
+   "img": "img/m/pz-cheese.webp"
+  },
+  {
+   "id": "set-bomba",
+   "cat": "sets",
+   "uz": "Bo‘mba set",
+   "ru": "Сет «Бомба»",
+   "comp_uz": "6 tasi 1 narxda",
+   "comp_ru": "6 позиций по цене одной",
+   "price": 107000,
+   "sort": 0,
+   "img": "img/m/set-bomba.webp"
+  },
+  {
+   "id": "hg-big",
+   "cat": "haggi",
+   "uz": "Haggi, katta",
+   "ru": "Хагги, большой",
+   "price": 40000,
+   "sort": 0,
+   "img": "img/m/haggi.webp"
+  },
+  {
+   "id": "hg-std",
+   "cat": "haggi",
+   "uz": "Haggi, standart",
+   "ru": "Хагги, стандарт",
+   "price": 26000,
+   "sort": 1,
+   "img": "img/m/haggi.webp"
+  },
+  {
+   "id": "lg-big",
+   "cat": "haggi",
+   "uz": "Longer, katta",
+   "ru": "Лонгер, большой",
+   "price": 35000,
+   "sort": 2,
+   "img": "img/m/longer.webp"
+  },
+  {
+   "id": "lg-std",
+   "cat": "haggi",
+   "uz": "Longer, standart",
+   "ru": "Лонгер, стандарт",
+   "price": 25000,
+   "sort": 3,
+   "img": "img/m/longer.webp"
+  },
+  {
+   "id": "club",
+   "cat": "haggi",
+   "uz": "Klab-sendvich",
+   "ru": "Клаб-сэндвич",
+   "price": 38000,
+   "sort": 4,
+   "img": "img/m/club.webp"
+  },
+  {
+   "id": "hd-plain",
+   "cat": "hotdog",
+   "uz": "Hot-dog oddiy",
+   "ru": "Хот-дог обычный",
+   "price": 12000,
+   "sort": 0,
+   "img": "img/m/hotdog.webp"
+  },
+  {
+   "id": "hd-2x",
+   "cat": "hotdog",
+   "uz": "Hot-dog 2x",
+   "ru": "Хот-дог 2x",
+   "price": 15000,
+   "sort": 1,
+   "img": "img/m/hotdog.webp"
+  },
+  {
+   "id": "hd-cheese",
+   "cat": "hotdog",
+   "uz": "Hot-dog pishloqli",
+   "ru": "Хот-дог с сыром",
+   "price": 21000,
+   "sort": 2,
+   "img": "img/m/hotdog.webp"
+  },
+  {
+   "id": "hd-5x",
+   "cat": "hotdog",
+   "uz": "Hot-dog 5x",
+   "ru": "Хот-дог 5x",
+   "price": 28000,
+   "sort": 3,
+   "img": "img/m/hotdog.webp"
+  },
+  {
+   "id": "sn-fries",
+   "cat": "snack",
+   "uz": "Fri",
+   "ru": "Картофель фри",
+   "price": 14000,
+   "sort": 0
+  },
+  {
+   "id": "sn-country",
+   "cat": "snack",
+   "uz": "Jaydari kartoshka",
+   "ru": "Картофель по-деревенски",
+   "price": 15000,
+   "sort": 1
+  },
+  {
+   "id": "sn-nuggets",
+   "cat": "snack",
+   "uz": "Naggets",
+   "ru": "Наггетсы",
+   "price": 20000,
+   "sort": 2
+  },
+  {
+   "id": "sn-legs",
+   "cat": "snack",
+   "uz": "Oyoqcha",
+   "ru": "Куриные ножки",
+   "price": 25000,
+   "sort": 3
+  },
+  {
+   "id": "sn-bites",
+   "cat": "snack",
+   "uz": "Bayts",
+   "ru": "Байтс",
+   "price": 25000,
+   "sort": 4
+  },
+  {
+   "id": "sc-ketchup",
+   "cat": "sauce",
+   "uz": "Ketchup",
+   "ru": "Кетчуп",
+   "price": 3000,
+   "sort": 0
+  },
+  {
+   "id": "sc-cheese",
+   "cat": "sauce",
+   "uz": "Pishloqli sous",
+   "ru": "Сырный соус",
+   "price": 3000,
+   "sort": 1
+  },
+  {
+   "id": "sc-garlic",
+   "cat": "sauce",
+   "uz": "Sarimsoqli sous",
+   "ru": "Чесночный соус",
+   "price": 3000,
+   "sort": 2
+  },
+  {
+   "id": "sc-jalapeno",
+   "cat": "sauce",
+   "uz": "Xalapeno",
+   "ru": "Халапеньо",
+   "price": 3000,
+   "sort": 3
+  }
  ]
 }
