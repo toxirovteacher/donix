@@ -19,9 +19,10 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --red:#D9380F;--red-press:#B02C08;--red-tint:#FDEEE7;
-  --ink:#000;--ink-2:#3C3C3C;--ink-3:#77736E;
-  --paper:#FFF;--bg:#F4F2EF;--line:#E6E2DC;--ok:#138A48;--road:#1C64F2;--road-tint:#EAF1FE;
+  /* Donix dark, like the customer site and the restaurant screen */
+  --red:#D9380F;--red-press:#B02C08;--red-tint:rgba(217,56,15,.18);--flame-hot:#F0582A;--yellow:#FFC20E;
+  --ink:#FFF4E6;--ink-2:#CFC6BB;--ink-3:#958C82;
+  --paper:#161311;--bg:#000;--line:#352F29;--ok:#3DBE73;--road:#2F6FF0;--road-tint:rgba(47,111,240,.16);--coal-2:#221E1A;
   --display:'Dela Gothic One','Onest',system-ui,sans-serif;
   --body:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -186,6 +187,46 @@ a{color:inherit}
 
 @media (max-width:420px){ .logo small{display:none} .live span{display:none} }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+
+/* ---- Donix dark: places where the light theme used black as a fill ---- */
+html{background:#000;color-scheme:dark}
+:focus-visible{outline-color:var(--yellow)}
+.login{background:radial-gradient(ellipse 70% 34% at 50% 22%,rgba(217,56,15,.26),transparent 72%),#000}
+.brand span{color:var(--yellow)}
+.sunbig{background:radial-gradient(circle at 50% 60%,var(--flame-hot),var(--red) 55%,#7A1E05);box-shadow:0 0 40px rgba(217,56,15,.6)}
+.login h1{color:var(--yellow)}
+.name{background:var(--paper)}
+.name:active,.name:hover{border-color:var(--yellow)}
+.dots i{border-color:var(--ink)}
+.dots i.on{background:var(--yellow);border-color:var(--yellow)}
+.pad button{background:var(--coal-2)}
+.pad button:active{background:#2E2924}
+.err{color:#FF9C80}
+.bar{background:#000;border-bottom:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#000}
+.lang.light{background:var(--coal-2)}
+.lang.light button[aria-pressed="true"]{background:var(--ink);color:#000}
+.hello h1{color:var(--yellow)}
+.ghost{background:var(--coal-2)}
+.stat,.dcard,.donel,.payl{border:1px solid var(--line)}
+.dcard{border-left:5px solid var(--road)}
+.stat.on{background:var(--road);border-color:var(--road)}
+.dhead .no{color:var(--yellow)}
+.empty{border-color:#4A423A}
+.call{background:var(--yellow);color:#000}
+.call small{color:#5C4400}
+.slot,.comment{background:rgba(255,194,14,.12);color:#FFD98A}
+.pay.cash{color:#FFC2AE}
+.pay.card{background:var(--coal-2)}
+.wallet{border-color:#25503A;background:linear-gradient(105deg,var(--paper) 48%,#0F2A1C 100%)}
+.w-eye,.w-cancel{background:var(--coal-2)}
+.w-bar{background:#1E3A2B}
+.payl .st{background:var(--coal-2)}
+.payl .st.paid{background:rgba(61,190,115,.15)}
+.payl .st.rejected{color:#FF9C80}
+.toast{background:var(--yellow);color:#000}
+.toast.red{background:var(--red);color:#fff}
+.off-box{background:#000}
 </style>
 </head>
 <body>

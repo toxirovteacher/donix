@@ -19,9 +19,10 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --red:#D9380F;--red-press:#B02C08;--red-tint:#FDEEE7;
-  --ink:#000;--ink-2:#3C3C3C;--ink-3:#77736E;
-  --paper:#FFF;--bg:#F4F2EF;--line:#E6E2DC;--ok:#138A48;
+  /* Donix kitchen screen: dark like the customer site, so tickets and colours pop */
+  --red:#D9380F;--red-press:#B02C08;--red-tint:rgba(217,56,15,.18);--flame-hot:#F0582A;--yellow:#FFC20E;
+  --ink:#FFF4E6;--ink-2:#CFC6BB;--ink-3:#958C82;
+  --paper:#161311;--bg:#000;--line:#352F29;--ok:#3DBE73;--coal-2:#221E1A;
   --st-new:#D9380F;--st-accepted:#B7791F;--st-cooking:#D9480F;--st-on_the_way:#1C64F2;--st-ready:#138A48;--st-done:#8A857E;--st-cancelled:#3C3C3C;
   --display:'Dela Gothic One','Onest',system-ui,sans-serif;
   --body:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
@@ -247,6 +248,52 @@ input,textarea{font:inherit;color:inherit}
   #ticket td.r{text-align:right;white-space:nowrap}
   #ticket .big{font-size:14px;font-weight:700}
 }
+
+/* ---- Donix dark: places where the light theme used black as a fill ---- */
+html{background:#000;color-scheme:dark}
+:focus-visible{outline-color:var(--yellow)}
+.bar{background:#000;border-bottom:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#000}
+.tabs{background:var(--paper);border:1px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--yellow);color:#000}
+.tabs button[aria-selected="true"] .badge{background:#000;color:var(--yellow)}
+.ocard,.req,.panel,.stat{border:1px solid var(--line)}
+.ocard,.req{border-left-width:4px}
+.ocard{border-left-color:var(--st)}
+.req{border-left-color:var(--red)}
+.req.ok{border-left-color:var(--ok)}
+.ohead .no{color:var(--yellow)}
+.ocust a{color:var(--flame-hot)}
+.ocomment{background:rgba(255,194,14,.12);color:#FFD98A}
+.otg.bad{color:#FF9C80}
+.ocour{background:rgba(28,100,242,.16);color:#A9C6FF}
+.ghost{background:var(--coal-2)}
+.ghost.armed{border-color:var(--flame-hot);color:var(--flame-hot)}
+.rating,.quotes li b{color:var(--yellow)}
+.empty{border-color:#4A423A}
+.pick-c{background:var(--coal-2)}
+.pick-c:hover{border-color:var(--yellow)}
+.rq-sum,.stat b{color:var(--yellow)}
+.chip{background:var(--coal-2)}
+.chip.paid{background:rgba(61,190,115,.15)}
+.chip.rejected{color:#FF9C80}
+.pbtn{background:var(--coal-2)}
+.pedit input{border-color:var(--yellow);background:var(--coal-2)}
+.pedit button{background:var(--yellow);color:#000}
+.switch{background:#3A332C}
+.switch::after{background:var(--ink)}
+.inp{background:var(--coal-2)}
+.inp:focus{border-color:var(--yellow)}
+.warn{color:#FFC2AE}
+.code{color:var(--ink)}
+.lock{background:radial-gradient(ellipse 60% 40% at 50% 30%,rgba(217,56,15,.28),transparent 70%),#000}
+.lock .sunbig{background:radial-gradient(circle at 50% 60%,var(--flame-hot),var(--red) 55%,#7A1E05);box-shadow:0 0 40px rgba(217,56,15,.6)}
+.lock h1{color:var(--yellow)}
+.pinbox .inp{border-color:var(--line);background:var(--coal-2)}
+.pinbox .inp:focus{border-color:var(--yellow)}
+.lock .err{color:#FF9C80}
+.toast{background:var(--yellow);color:#000}
+.toast.red{background:var(--red);color:#fff}
 </style>
 </head>
 <body>
