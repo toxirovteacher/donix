@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Donix — Restoran paneli</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23D9380F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/latin-ext-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/cyrillic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/700.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --red:#D9380F;--red-press:#B02C08;--red-tint:#FDEEE7;
+  --ink:#000;--ink-2:#3C3C3C;--ink-3:#77736E;
+  --paper:#FFF;--bg:#F4F2EF;--line:#E6E2DC;--ok:#138A48;
+  --st-new:#D9380F;--st-accepted:#B7791F;--st-cooking:#D9480F;--st-on_the_way:#1C64F2;--st-ready:#138A48;--st-done:#8A857E;--st-cancelled:#3C3C3C;
+  --display:'Dela Gothic One','Onest',system-ui,sans-serif;
+  --body:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button[disabled]{cursor:default;opacity:.5}
+a{color:inherit}
+input,textarea{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:10px}
+.ic{width:18px;height:18px;flex:none}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--ink);color:#fff}
+.logo{display:inline-flex;align-items:center;gap:9px}
+.logo i{width:24px;height:24px;border-radius:50%;background:var(--red)}
+.logo span{font:400 17px/1 var(--display);white-space:nowrap;color:#FFC20E}
+.logo small{margin-left:4px;color:#BDB8B1;font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:#BDB8B1;font-size:13px}
+.live i{width:8px;height:8px;border-radius:50%;background:#8A857E}
+.live.on i{background:#2BD47D;box-shadow:0 0 0 3px rgba(43,212,125,.22)}
+.barbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;background:#1F1F1F;color:#fff;font-size:13px;font-weight:600}
+.barbtn.off{color:#8A857E}
+.lang{display:flex;padding:3px;border-radius:999px;background:#1F1F1F}
+.lang button{min-width:38px;height:28px;border-radius:999px;font-weight:600;font-size:12.5px;color:#BDB8B1}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+
+.main{max-width:1400px;margin:0 auto;padding:0 16px 60px}
+.tabs{display:flex;gap:4px;margin:14px 0 0;padding:4px;border-radius:14px;background:var(--paper);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;height:42px;padding:0 14px;border-radius:10px;color:var(--ink-2);font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.badge.pulse{animation:pulse 1s var(--ease) 3}
+@keyframes pulse{50%{transform:scale(1.35)}}
+
+/* orders board */
+.board{display:grid;gap:14px;margin-top:14px}
+.col{min-width:0}
+.col-h{display:flex;align-items:center;gap:8px;margin:6px 2px 8px;font-weight:600;font-size:14px;color:var(--ink-2)}
+.col-h i{width:10px;height:10px;border-radius:50%}
+.col-h span{color:var(--ink-3);font-weight:500}
+.empty{padding:22px 16px;border-radius:16px;border:1px dashed #D3CDC5;color:var(--ink-3);text-align:center;font-size:14px}
+.ocard{position:relative;margin-bottom:10px;padding:14px 14px 14px 16px;border-radius:16px;background:var(--paper);border-left:4px solid var(--st)}
+.ocard.fresh{animation:fresh 1.6s var(--ease)}
+@keyframes fresh{0%,40%{box-shadow:0 0 0 4px rgba(217,56,15,.45)}100%{box-shadow:0 0 0 0 rgba(217,56,15,0)}}
+.ohead{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ohead .no{font:400 20px/1 var(--display)}
+.ost{padding:2px 9px;border-radius:999px;background:var(--st);color:#fff;font-size:12.5px;font-weight:600}
+.oago{margin-left:auto;color:var(--ink-3);font-size:12.5px}
+.otype{margin-top:8px;font-weight:600;font-size:14px}
+.ocust{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:15px}
+.ocust a{color:var(--red);font-weight:600;text-decoration:none}
+.muted{color:var(--ink-3)}
+.oinfo{margin-top:6px;color:var(--ink-2);font-size:14px;line-height:1.5}
+.omap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.olines{list-style:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.olines li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14.5px}
+.olines li span:last-child{font-variant-numeric:tabular-nums}
+.ototal{display:flex;justify-content:space-between;margin-top:6px;font-weight:700}
+.ometa{margin-top:6px;color:var(--ink-3);font-size:13px;line-height:1.5}
+.ocomment{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF6D9;color:#5C4400;font-size:13.5px}
+.otg{margin-top:6px;color:var(--ink-3);font-size:12.5px}
+.otg.ok{color:var(--ok)}
+.otg.bad{color:var(--red-press)}
+.oact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
+.primary:active{background:var(--red-press)}
+.oact .primary{flex:1 1 160px}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:14px;text-decoration:none}
+.ghost.sm{height:36px;padding:0 12px;font-size:13.5px}
+.ghost.armed{border-color:var(--red);color:var(--red-press)}
+.rating{margin-top:6px;color:var(--red);font-size:14px}
+.done-list .ocard{opacity:.86}
+.more{margin-top:4px}
+/* courier on the card, and the "who takes it?" picker */
+.ocour{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:12px;background:#EAF1FE;color:#123E9C;font-size:14px}
+.ocour b{font-weight:700}
+.ocour.done{background:var(--bg);color:var(--ink-2)}
+.ocour + .ometa{margin-top:6px}
+.pick{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg)}
+.pick-h{margin:0 2px 8px;font-weight:600;font-size:14px}
+.pick-c{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;margin-bottom:8px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:15.5px;text-align:left}
+.pick-c b{font-weight:700}
+.pick-c span{color:var(--ink-3);font-size:13px;white-space:nowrap}
+.pick-c span.free{color:var(--ok)}
+.pick-c:hover{border-color:var(--ink)}
+.pick-c[disabled]{opacity:.45}
+/* couriers tab: cash-out requests, wallets, payouts */
+.cgrid{display:grid;gap:4px 14px;margin-top:14px}
+.req{margin-bottom:10px;padding:14px 14px 14px 16px;border-radius:16px;background:var(--paper);border-left:4px solid var(--red)}
+.req.ok{border-left-color:var(--ok)}
+.req.fresh{animation:fresh 1.6s var(--ease)}
+.rq-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.rq-h b{font-size:16px}
+.rq-h .oago{margin-left:auto}
+.rq-sum{margin-top:6px;font:400 30px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rq-sum small{margin-left:8px;font:600 15px var(--body);color:var(--ink-3)}
+.rq-note{margin-top:8px;color:var(--ink-2);font-size:13.5px}
+.wl{list-style:none;margin-top:4px}
+.wl li{padding:11px 0;border-bottom:1px solid var(--line)}
+.wl li:last-child{border-bottom:0;padding-bottom:2px}
+.wl .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.wl .top b{font-size:15.5px}
+.wl .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl .amt small{color:var(--ink-3);font-weight:500;font-size:12.5px}
+.wl .sub{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:3px;color:var(--ink-3);font-size:13.5px;line-height:1.45}
+.chip{padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--ink-2);font-size:12px;font-weight:600;white-space:nowrap}
+.chip.paid{background:#E3F4EA;color:var(--ok)}
+.chip.rejected{background:var(--red-tint);color:var(--red-press)}
+.rule{margin-top:14px;padding:0 2px;color:var(--ink-3);font-size:13px;line-height:1.5}
+
+/* menu tab */
+.panel{margin-top:14px;padding:16px;border-radius:16px;background:var(--paper)}
+.panel h3{font-weight:600;font-size:16px}
+.panel > p{margin-top:6px;color:var(--ink-2);font-size:13.5px}
+.mcat{margin-top:18px}
+.mcat h4{margin:0 2px 6px;color:var(--ink-3);font-weight:600;font-size:13px}
+.mrow{display:grid;grid-template-columns:48px 1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:var(--bg)}
+.mrow .nm{font-size:14.5px;line-height:1.25}
+.mrow.off .nm{color:var(--ink-3);text-decoration:line-through}
+.pbtn{min-width:96px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.pedit{display:flex;gap:6px}
+.pedit input{width:110px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--ink);font-size:16px;text-align:right}
+.pedit button{height:36px;padding:0 10px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:13px}
+.switch{position:relative;flex:none;width:50px;height:30px;border-radius:999px;background:#D7D2CB;transition:background .2s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.soonlbl{font-size:12px;color:var(--ink-3)}
+
+/* today tab */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{padding:16px;border-radius:16px;background:var(--paper);min-width:0}
+.stat.wide{grid-column:1/-1}
+.stat b{display:block;font:400 24px/1.15 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.wide b{font-size:34px}
+.stat b small{margin-left:6px;font:600 15px var(--body);color:var(--ink-3)}
+.stat span{display:block;margin-top:6px;color:var(--ink-3);font-size:13px}
+.rank{margin-top:8px;padding-left:22px}
+.rank li{padding:4px 0;font-size:14.5px}
+.quotes{list-style:none;margin-top:8px}
+.quotes li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.quotes li b{color:var(--red)}
+
+/* settings */
+.field{margin-top:12px}
+.field label{display:block;margin-bottom:6px;color:var(--ink-2);font-size:13.5px}
+.inp{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:16px}
+.inp:focus{border-color:var(--ink)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:14px;color:var(--ink-2);font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--red);flex:none}
+.note{margin-top:10px;color:var(--ink-3);font-size:13px}
+.warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--red-tint);color:var(--red-press);font-size:13.5px}
+.bot-ok{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--ok);font-weight:700;font-size:15.5px}
+.bot-ok .ic{width:20px;height:20px}
+.bot-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.bot-box h4{font-size:15px;font-weight:700}
+.bot-card{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bot-card h4{font-size:16px;font-weight:700}
+.bot-card .who{margin-top:8px;font-size:14px;color:var(--ink-2)}
+.code{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--bg);font:500 13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.chatpick{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;justify-content:space-between;gap:10px;min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);text-align:left}
+.opt small{color:var(--ink-3)}
+
+/* PIN screen */
+.lock{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper)}
+.lock-in{width:min(340px,100%);text-align:center}
+.lock .sunbig{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--red)}
+.lock h1{font:400 26px/1.15 var(--display)}
+.lock p{margin-top:8px;color:var(--ink-3);font-size:14px}
+.pinbox{position:relative;margin-top:24px}
+.pinbox .inp{height:58px;padding:0 56px;border:2px solid var(--ink);font:600 22px/1 var(--body);letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.pinbox .inp:focus{border-color:var(--red)}
+.pinbox .inp:focus-visible{outline:none}
+.pinbox .inp::placeholder{letter-spacing:.05em;font-weight:500;color:#B8B2AA;text-transform:none}
+.pinbox .eye{position:absolute;right:7px;top:7px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink-3)}
+.pinbox.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.lock .primary{width:100%;margin-top:12px;height:54px;font-size:16px}
+.lock .err{min-height:20px;margin-top:14px;color:var(--red-press);font-size:14px}
+
+.toast{position:fixed;left:50%;top:12px;z-index:70;max-width:calc(100% - 32px);padding:11px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translate(-50%,-170%);transition:transform .35s var(--ease)}
+.toast{visibility:hidden;transition:transform .35s var(--ease),visibility 0s linear .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s var(--ease)}
+.toast.red{background:var(--red)}
+#ticket{display:none}
+
+@media (min-width:700px){ .stats{grid-template-columns:repeat(4,minmax(0,1fr))} .stat.wide{grid-column:span 2} }
+@media (max-width:600px){
+  .bar{gap:8px;padding:10px 12px}
+  .logo small,.live span,.barbtn span{display:none}
+  .barbtn{width:36px;padding:0;justify-content:center}
+  .main{padding:0 12px 60px}
+  .tabs{gap:2px}
+  .tabs button{flex:1 1 auto;padding:0 6px;font-size:13.5px;gap:5px}
+  .badge{min-width:20px;height:20px;padding:0 6px;font-size:11.5px}
+}
+@media (max-width:479px){   /* five tabs do not fit in one row on a phone: 3 + 2, every label whole */
+  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .tabs button{grid-column:span 2;min-width:0;padding:0 4px}
+  .tabs button:nth-child(n+4){grid-column:span 3}
+}
+@media (min-width:1000px){ .board{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start} .board.narrow{grid-template-columns:1fr} .cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+@media print{
+  @page{margin:4mm}
+  body{background:#fff}
+  body > *:not(#ticket){display:none!important}
+  #ticket{display:block!important;width:100%;max-width:72mm;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#000}
+  #ticket h2{font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;text-align:center}
+  #ticket .c{text-align:center}
+  #ticket hr{border:0;border-top:1px dashed #000;margin:6px 0}
+  #ticket table{width:100%;border-collapse:collapse}
+  #ticket td{vertical-align:top;padding:1px 0}
+  #ticket td.r{text-align:right;white-space:nowrap}
+  #ticket .big{font-size:14px;font-weight:700}
+}
+</style>
+</head>
+<body>
+<div id="lock" hidden></div>
+<div id="app" hidden>
+  <header class="bar">
+    <span class="logo"><i aria-hidden="true"></i><span>DONIX</span><small id="barLabel"></small></span>
+    <span class="live" id="live"><i></i><span></span></span>
+    <button class="barbtn" id="soundBtn" data-act="sound"></button>
+    <div class="lang" id="lang" role="group"></div>
+  </header>
+  <div class="main">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div id="view" role="tabpanel"></div>
+  </div>
+</div>
+<div id="ticket" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+const SB_URL = 'https://tykflgxejfptzwlyumgk.supabase.co';
+const SB_KEY = 'sb_publishable_cdoTasWqL6NbzY_4bnpILA_wgcthsTS';
+const CLIENT_URL = 'https://toxirovteacher.github.io/donix/';
+const COURIER_URL = CLIENT_URL + 'courier.html';      // a separate page; couriers never open this one
+const BOT_URL = SB_URL + '/functions/v1/dx-bot';     // the bot server (supabase/functions/dx-bot)
+const BOT_SERVER = false;   // Donix: no bot server yet; the restaurant can still forward orders from this device
+const BOT_KINDS = ['client', 'resto', 'courier'];   // the customer bot, the restaurant bot, the courier bot
+
+const T = {
+  uz: {
+    sum: 'so‘m', panel: 'Restoran', live: 'Jonli', connecting: 'Ulanmoqda…', soundOn: 'Ovoz yoqilgan', soundOff: 'Ovoz o‘chiq',
+    tabOrders: 'Buyurtmalar', tabMenu: 'Menyu', tabToday: 'Bugun', tabCouriers: 'Kuryerlar', tabSettings: 'Sozlamalar',
+    colNew: 'Yangi', colKitchen: 'Oshxonada', colRoad: 'Yo‘lda / tayyor', colDone: 'Bugun yakunlangan',
+    noneNew: 'Yangi buyurtma yo‘q. Kelganda ovoz chiqadi.', noneCol: 'Bo‘sh', showAll: 'Hammasini ko‘rsatish ({n})',
+    os_new: 'Yangi', os_accepted: 'Qabul qilindi', os_cooking: 'Tayyorlanmoqda', os_on_the_way: 'Yo‘lda', os_ready: 'Tayyor', os_done: 'Yakunlandi', os_cancelled: 'Bekor qilindi',
+    accept: 'Qabul qilish', startCooking: 'Tayyorlashni boshlash', toCourier: 'Kuryerga berish', markReady: 'Tayyor', complete: 'Yakunlash',
+    cancel: 'Bekor qilish', cancelConfirm: 'Ha, bekor qilish', print: 'Chop etish',
+    delivery: 'Yetkazib berish', pickup: 'O‘zi olib ketadi', landmark: 'Mo‘ljal', asap: 'Imkon qadar tez', today: 'Bugun', tomorrow: 'Ertaga',
+    closedNote: 'yopiq vaqtda berilgan', cash: 'Naqd', card: 'Karta', sticksN: 'Tayoqchalar: {n}', web: 'sayt', total: 'Jami', subtotal: 'Taomlar', fee: 'Yetkazish', free: 'bepul',
+    justNow: 'hozirgina', minAgo: '{n} daq. oldin', hAgo: '{n} soat oldin', openYandex: 'Yandex xarita', openGoogle: 'Google xarita',
+    newOrder: 'Yangi buyurtma #{n}', statusToast: '#{n}: {s}', err: 'Xatolik: {e}', errNet: 'Internet bilan muammo. Qayta urinib ko‘ring.',
+    tgSent: 'Telegramga yuborildi', tgFailed: 'Telegramga yuborilmadi: {e}',
+    menuHint: 'Taom tugasa, o‘chirib qo‘ying: mijozlar ilovasida darhol «Tugagan» bo‘ladi. Narxni o‘zgartirish uchun ustiga bosing.',
+    resetPrices: 'Asl narxlarni qaytarish', resetConfirm: 'Ha, qaytarish', pricesReset: 'Asl narxlar qaytarildi: {n} ta taom', pricesSame: 'Narxlar o‘zgartirilmagan',
+    save: 'Saqlash', saved: 'Saqlandi', priceErr: 'Narx 0 dan katta butun son bo‘lsin', soon: 'tez kunda', available: 'bor',
+    tRevenue: 'Bugungi tushum', tOrders: 'Buyurtmalar', tAvg: 'O‘rtacha chek', tRating: 'O‘rtacha baho', tTop: 'Eng ko‘p sotilganlar', tSources: 'Qayerdan',
+    srcLine: 'Telegram: {tg}, sayt: {web}', payLine: 'Naqd: {cash}, karta: {card}', qtyN: '{n} ta', tEmpty: 'Bugun hali buyurtma yo‘q.', tQuotes: 'Mijozlar fikri', noQuotes: 'Hali baho yo‘q.',
+    tgTitle: 'Telegram bot', tgHelp: '@BotFather’da bot oching, tokenini qo‘ying. Botga /start yozing yoki uni restoran guruhiga qo‘shing, so‘ng «Chatni topish»ni bosing.',
+    botsTitle: 'Telegram botlari', botsHelp: 'Uchta bot: mijozlar, restoran va kuryerlar uchun. Har birini @BotFather’da oching, tokenini shu yerga qo‘ying va «Botni serverga ulash»ni bosing. Tokenlar Supabase’ning shifrlangan xotirasida saqlanadi.',
+    bk_client: 'Mijozlar boti', bk_resto: 'Restoran boti', bk_courier: 'Kuryerlar boti',
+    bOff_client: 'Mijozlarga /start va tugmalar bilan javob beradi, Telegram’dan buyurtma berganlarga buyurtma holatini yozadi. Restoran boti ulanmagan bo‘lsa, yangi buyurtmalarni shu yerdagi chatga ham yuboradi.',
+    bOff_resto: 'Yangi buyurtmalar va kuryerlarning pul so‘rovlarini restoran guruhiga yuboradi; restoran paneli shu botda ochiladi. Botni guruhga qo‘shing, guruhda /start yozing, so‘ng «Chatni topish»ni bosing.',
+    bOff_courier: 'Har bir kuryerga unga berilgan buyurtmani (mijoz, telefon, manzil, olinadigan pul) va pul so‘rovi javobini yozadi; kuryer ilovasi shu botda ochiladi.',
+    bOn_client: 'Mijozlarga javob beradi va Telegram’dan berilgan buyurtmalar holatini yozadi.', bOn_clientChat: 'Restoran boti ulanmaguncha yangi buyurtmalar {chat} chatiga ham keladi.',
+    bOn_resto: 'Yangi buyurtmalar va kuryerlarning pul so‘rovlari {chat} chatiga keladi, restoran paneli yopiq bo‘lsa ham.',
+    bNoMainApp: '@BotFather’da bu botga Main Mini App yoqilmagan: guruhdagi tugma panelni brauzerda ochadi.',
+    bOn_courier: 'Har bir kuryer botni ochib, ismi va PIN kodi bilan bir marta kiradi. Shundan keyin unga berilgan buyurtmalar botga keladi.',
+    bLinked: 'Telegram ulangan: {list}', bUnlinked: 'Hali ulanmagan: {list}', bNoCouriers: 'Kuryerlar hali qo‘shilmagan.', chatOpt: 'Chat ID (ixtiyoriy)',
+    sameBot: 'Bu token boshqa vazifadagi botniki. Har biriga alohida bot oching.', deviceHelp: 'Serverga bot ulanmaganida yangi buyurtmalarni shu qurilmaning o‘zi yuboradi.',
+    botConnect: 'Botni serverga ulash', botOnLine: '@{u} serverda ishlayapti',
+    botChange: 'Token yoki chatni almashtirish uchun avval «Uzish»ni bosing.', botLastErr: 'Oxirgi xato ({time}): {e}', botTestBtn: 'Sinov xabari', botOffBtn: 'Uzish', botOffConfirm: 'Ha, uzish',
+    botOnToast: '@{u} ulandi. Endi bot o‘zi ishlaydi.', botTestOk: 'Sinov xabari yuborildi.', botOffToast: 'Bot serverdan uzildi.', deviceTitle: 'Faqat shu qurilmadan yuborish',
+    token: 'Bot tokeni', chatId: 'Chat ID', findChat: 'Chatni topish', sendTest: 'Sinov xabari', forward: 'Yangi buyurtmalarni shu chatga yuborish',
+    custSample: 'Holat o‘zgarganda mijozga boradigan xabar namunasini ham shu chatga yuborish', needToken: 'Avval bot tokenini kiriting', needChat: 'Chat ID ni kiriting yoki «Chatni topish»ni bosing',
+    chatFound: 'Topildi: {name}. Endi «Saqlash»ni bosing.', chatFoundBot: 'Topildi: {name}. Endi «Botni serverga ulash»ni bosing.', chatsFound: 'Bir nechta chat topildi, birini tanlang:', noChats: 'Chat topilmadi. Botga /start yozing yoki uni guruhga qo‘shing, so‘ng qayta bosing.',
+    testOk: 'Sinov xabari yuborildi.', errToken: 'Token noto‘g‘ri.', errWebhook: 'Botga server ulangan. Chatni almashtirish uchun avval «Uzish»ni bosing.', errChat: 'Chat topilmadi. Bot shu chatdami?',
+    linksTitle: 'Havolalar', linkClient: 'Mijozlar ilovasi', linkPost: 'Kanal yoki Instagram posti uchun havola (bitta taomni ochadi)',
+    linkPostTg: 'Telegramda (botning Main Mini App’i sozlangan bo‘lsa)', soundTitle: 'Ovoz', soundHelp: 'Yangi buyurtma kelganda qisqa signal chalinadi. Brauzer ovozni faqat bir marta bosilgandan keyin ruxsat beradi.',
+    testSound: 'Ovozni sinash', dataTitle: 'Test buyurtmalari', dataHelp: 'Taqdimotdan oldin test buyurtmalarni tozalang.', wipe: 'Barcha buyurtmalarni o‘chirish', wipeConfirm: 'Ha, hammasini o‘chirish', wiped: 'Buyurtmalar o‘chirildi',
+    pinTitle: 'Restoran paneli', pinSub: 'PIN kodni kiriting', pinLabel: 'PIN kod', enter: 'Kirish', showPin: 'PIN kodni ko‘rsatish', hidePin: 'PIN kodni yashirish',
+    pinWrong: 'PIN noto‘g‘ri', pinLocked: 'Juda ko‘p noto‘g‘ri urinish. {n} daqiqadan keyin qayta urinib ko‘ring.', sessionEnded: 'Sessiya tugadi. PIN kodni qayta kiriting.',
+    logout: 'Chiqish', pinOn: 'Panel faqat PIN kod bilan ochiladi. Chiqsangiz, keyingi safar PIN so‘raladi.',
+    pickCourier: 'Kim olib boradi?', courierFree: 'bo‘sh', courierBusy: '{n} ta buyurtma yo‘lda', noCouriers: 'Kuryerlar hali qo‘shilmagan.',
+    onRoadBy: '{name} olib ketdi, {t}', doneBy: '{name} yetkazdi, {t}', courierWait: 'Kuryer «Yetkazildi» tugmasini bosganda yakunlanadi.', changeCourier: 'Kuryerni almashtirish',
+    handedToast: '#{n}: {name} olib ketdi', deliveredToast: '#{n}: {name} yetkazdi', eNeedCourier: 'Kuryerni tanlang', eCourierOnly: 'Yetkazib berishni kuryer yakunlaydi', eFinal: 'Bu buyurtma allaqachon yakunlangan',
+    cOnRoad: 'yo‘lda {n} ta', cNone: 'bugun hali yetkazmagan', cToday: 'bugun {n} ta yetkazdi (+{pay})', cCashIn: 'kassaga naqd {sum}', cOpen: 'so‘rovda {sum}', cBalance: 'hamyonda',
+    rqTitle: 'Pul so‘rovlari', rqNone: 'Ochiq so‘rov yo‘q. Kuryer pul so‘raganda ovoz chiqadi.', rqApprove: 'Tasdiqlash', rqReject: 'Rad etish', rqRejectConfirm: 'Ha, rad etish',
+    rqPaid: 'Pul berildi', rqPaidConfirm: 'Ha, {sum} berildi', rqApprovedNote: 'Tasdiqlangan. Pulni bering, so‘ng «Pul berildi»ni bosing.', rq_pending: 'yangi so‘rov', rq_approved: 'tasdiqlangan',
+    rqToast: '{name} pul so‘radi: {sum}', rqCancelledToast: '{name} so‘rovni bekor qildi', rqApprovedToast: 'Tasdiqlandi: {name}, {sum}', rqPaidToast: '{name}: {sum} berildi', rqRejectedToast: 'So‘rov rad etildi: {name}',
+    wTitle: 'Hamyonlar', phTitle: 'To‘lovlar, 7 kun', hs_pending: 'kutilmoqda', hs_approved: 'tasdiqlandi', hs_paid: 'berildi', hs_rejected: 'rad etildi', hs_cancelled: 'bekor qilindi',
+    payRule: 'Kuryer har bir yetkazilgan buyurtma uchun hamyoniga oladi: {rates}. Hamyonda {min} yig‘ilganda pulni yechib olishni so‘raydi. Yig‘ilgan naqd pulning hammasi kassaga topshiriladi.', sample: 'namuna', ePayStep: 'Bu so‘rov allaqachon ko‘rib chiqilgan',
+    linkCourier: 'Kuryerlar sahifasi: har bir kuryer o‘z ismi va PIN kodi bilan kiradi', cmCourier: 'Kuryer: {name}.',
+    cmIntro: 'Mijozga boradigan xabar (namuna)', cm_accepted: 'buyurtmangiz #{n} qabul qilindi.', cm_cooking: 'buyurtmangiz #{n} tayyorlanmoqda 🍣',
+    cm_on_the_way: 'buyurtmangiz #{n} yo‘lda 🛵', cm_ready: 'buyurtmangiz #{n} tayyor! Olib ketishingiz mumkin.', cm_done: 'yoqimli ishtaha! #{n} buyurtma uchun rahmat.', cm_cancelled: 'buyurtmangiz #{n} bekor qilindi.',
+    loadErr: 'Buyurtmalarni yuklab bo‘lmadi. Internetni tekshiring.', close: 'Yopish', backspace: 'O‘chirish', retry: 'Qayta urinish'
+  },
+  ru: {
+    sum: 'сум', panel: 'Ресторан', live: 'Онлайн', connecting: 'Подключение…', soundOn: 'Звук включён', soundOff: 'Звук выключен',
+    tabOrders: 'Заказы', tabMenu: 'Меню', tabToday: 'Сегодня', tabCouriers: 'Курьеры', tabSettings: 'Настройки',
+    colNew: 'Новые', colKitchen: 'На кухне', colRoad: 'В пути / готовы', colDone: 'Завершены сегодня',
+    noneNew: 'Новых заказов нет. При новом заказе прозвучит сигнал.', noneCol: 'Пусто', showAll: 'Показать все ({n})',
+    os_new: 'Новый', os_accepted: 'Принят', os_cooking: 'Готовится', os_on_the_way: 'В пути', os_ready: 'Готов', os_done: 'Завершён', os_cancelled: 'Отменён',
+    accept: 'Принять', startCooking: 'Начать готовить', toCourier: 'Передать курьеру', markReady: 'Готов', complete: 'Завершить',
+    cancel: 'Отменить', cancelConfirm: 'Да, отменить', print: 'Печать',
+    delivery: 'Доставка', pickup: 'Самовывоз', landmark: 'Ориентир', asap: 'Как можно скорее', today: 'Сегодня', tomorrow: 'Завтра',
+    closedNote: 'заказ в нерабочее время', cash: 'Наличные', card: 'Карта', sticksN: 'Палочки: {n}', web: 'сайт', total: 'Итого', subtotal: 'Блюда', fee: 'Доставка', free: 'бесплатно',
+    justNow: 'только что', minAgo: '{n} мин назад', hAgo: '{n} ч назад', openYandex: 'Яндекс Карты', openGoogle: 'Google Карты',
+    newOrder: 'Новый заказ #{n}', statusToast: '#{n}: {s}', err: 'Ошибка: {e}', errNet: 'Проблема с интернетом. Попробуйте ещё раз.',
+    tgSent: 'Отправлено в Telegram', tgFailed: 'Не отправлено в Telegram: {e}',
+    menuHint: 'Закончилось блюдо? Выключите его: у клиентов оно сразу станет «Нет в наличии». Нажмите на цену, чтобы изменить её.',
+    resetPrices: 'Вернуть исходные цены', resetConfirm: 'Да, вернуть', pricesReset: 'Исходные цены возвращены: {n} блюд', pricesSame: 'Цены не менялись',
+    save: 'Сохранить', saved: 'Сохранено', priceErr: 'Цена должна быть целым числом больше 0', soon: 'скоро', available: 'в наличии',
+    tRevenue: 'Выручка за сегодня', tOrders: 'Заказы', tAvg: 'Средний чек', tRating: 'Средняя оценка', tTop: 'Хиты продаж', tSources: 'Откуда',
+    srcLine: 'Telegram: {tg}, сайт: {web}', payLine: 'Наличные: {cash}, карта: {card}', qtyN: '{n} шт.', tEmpty: 'Сегодня заказов ещё нет.', tQuotes: 'Отзывы клиентов', noQuotes: 'Оценок пока нет.',
+    tgTitle: 'Telegram-бот', tgHelp: 'Создайте бота в @BotFather и вставьте токен. Напишите боту /start или добавьте его в группу ресторана, затем нажмите «Найти чат».',
+    botsTitle: 'Telegram-боты', botsHelp: 'Три бота: для клиентов, ресторана и курьеров. Создайте каждого в @BotFather, вставьте токен сюда и нажмите «Подключить бота к серверу». Токены хранятся в зашифрованном хранилище Supabase.',
+    bk_client: 'Бот для клиентов', bk_resto: 'Бот ресторана', bk_courier: 'Бот курьеров',
+    bOff_client: 'Отвечает клиентам на /start и кнопки, сообщает заказавшим в Telegram статус заказа. Пока бот ресторана не подключён, присылает новые заказы и в указанный здесь чат.',
+    bOff_resto: 'Присылает новые заказы и запросы курьеров на выплату в группу ресторана; в этом боте открывается панель ресторана. Добавьте бота в группу, напишите там /start и нажмите «Найти чат».',
+    bOff_courier: 'Пишет каждому курьеру переданный ему заказ (клиент, телефон, адрес, сколько получить) и ответ на запрос выплаты; в этом боте открывается приложение курьера.',
+    bOn_client: 'Отвечает клиентам и сообщает статус заказов, сделанных в Telegram.', bOn_clientChat: 'Пока бот ресторана не подключён, новые заказы приходят и в чат {chat}.',
+    bOn_resto: 'Новые заказы и запросы курьеров на выплату приходят в чат {chat}, даже когда панель ресторана закрыта.',
+    bNoMainApp: 'У этого бота в @BotFather не включено Main Mini App: кнопка в группе откроет панель в браузере.',
+    bOn_courier: 'Каждый курьер один раз открывает бота и входит со своим именем и PIN. После этого переданные ему заказы приходят в бот.',
+    bLinked: 'Telegram подключён: {list}', bUnlinked: 'Ещё не подключены: {list}', bNoCouriers: 'Курьеров пока нет.', chatOpt: 'Chat ID (необязательно)',
+    sameBot: 'Этот токен уже у бота с другой ролью. Для каждой роли создайте отдельного бота.', deviceHelp: 'Пока к серверу не подключён бот, новые заказы отправляет само это устройство.',
+    botConnect: 'Подключить бота к серверу', botOnLine: '@{u} работает на сервере',
+    botChange: 'Чтобы сменить токен или чат, сначала нажмите «Отключить».', botLastErr: 'Последняя ошибка ({time}): {e}', botTestBtn: 'Тестовое сообщение', botOffBtn: 'Отключить', botOffConfirm: 'Да, отключить',
+    botOnToast: '@{u} подключён. Теперь бот работает сам.', botTestOk: 'Тестовое сообщение отправлено.', botOffToast: 'Бот отключён от сервера.', deviceTitle: 'Отправлять только с этого устройства',
+    token: 'Токен бота', chatId: 'Chat ID', findChat: 'Найти чат', sendTest: 'Тестовое сообщение', forward: 'Отправлять новые заказы в этот чат',
+    custSample: 'При смене статуса присылать в этот чат и пример сообщения клиенту', needToken: 'Сначала введите токен бота', needChat: 'Введите Chat ID или нажмите «Найти чат»',
+    chatFound: 'Найден: {name}. Теперь нажмите «Сохранить».', chatFoundBot: 'Найден: {name}. Теперь нажмите «Подключить бота к серверу».', chatsFound: 'Найдено несколько чатов, выберите один:', noChats: 'Чат не найден. Напишите боту /start или добавьте его в группу и нажмите ещё раз.',
+    testOk: 'Тестовое сообщение отправлено.', errToken: 'Неверный токен.', errWebhook: 'К боту подключён сервер. Чтобы сменить чат, сначала нажмите «Отключить».', errChat: 'Чат не найден. Бот есть в этом чате?',
+    linksTitle: 'Ссылки', linkClient: 'Приложение для клиентов', linkPost: 'Ссылка для поста в канале или Instagram (открывает одно блюдо)',
+    linkPostTg: 'В Telegram (если у бота настроено Main Mini App)', soundTitle: 'Звук', soundHelp: 'При новом заказе звучит короткий сигнал. Браузер разрешает звук только после первого нажатия.',
+    testSound: 'Проверить звук', dataTitle: 'Тестовые заказы', dataHelp: 'Перед презентацией удалите тестовые заказы.', wipe: 'Удалить все заказы', wipeConfirm: 'Да, удалить все', wiped: 'Заказы удалены',
+    pinTitle: 'Панель ресторана', pinSub: 'Введите PIN-код', pinLabel: 'PIN-код', enter: 'Войти', showPin: 'Показать PIN-код', hidePin: 'Скрыть PIN-код',
+    pinWrong: 'Неверный PIN', pinLocked: 'Слишком много неверных попыток. Попробуйте через {n} мин.', sessionEnded: 'Сеанс завершён. Введите PIN-код ещё раз.',
+    logout: 'Выйти', pinOn: 'Панель открывается только по PIN-коду. Если выйти, в следующий раз понадобится PIN.',
+    pickCourier: 'Кто повезёт?', courierFree: 'свободен', courierBusy: 'в пути заказов: {n}', noCouriers: 'Курьеры ещё не добавлены.',
+    onRoadBy: 'Везёт {name}, с {t}', doneBy: 'Доставлено: {name}, {t}', courierWait: 'Заказ завершится, когда курьер нажмёт «Доставлено».', changeCourier: 'Сменить курьера',
+    handedToast: '#{n}: везёт {name}', deliveredToast: '#{n}: доставлено ({name})', eNeedCourier: 'Выберите курьера', eCourierOnly: 'Доставку завершает курьер', eFinal: 'Этот заказ уже завершён',
+    cOnRoad: 'в пути: {n}', cNone: 'сегодня доставок нет', cToday: 'сегодня доставил {n} (+{pay})', cCashIn: 'наличные в кассу {sum}', cOpen: 'в запросе {sum}', cBalance: 'в кошельке',
+    rqTitle: 'Запросы на выплату', rqNone: 'Открытых запросов нет. Когда курьер запросит выплату, прозвучит сигнал.', rqApprove: 'Подтвердить', rqReject: 'Отклонить', rqRejectConfirm: 'Да, отклонить',
+    rqPaid: 'Деньги выданы', rqPaidConfirm: 'Да, выдано {sum}', rqApprovedNote: 'Подтверждено. Выдайте деньги и нажмите «Деньги выданы».', rq_pending: 'новый запрос', rq_approved: 'подтверждено',
+    rqToast: '{name} запросил выплату: {sum}', rqCancelledToast: '{name} отменил запрос', rqApprovedToast: 'Подтверждено: {name}, {sum}', rqPaidToast: '{name}: выдано {sum}', rqRejectedToast: 'Запрос отклонён: {name}',
+    wTitle: 'Кошельки', phTitle: 'Выплаты за 7 дней', hs_pending: 'ждёт', hs_approved: 'подтверждено', hs_paid: 'выдано', hs_rejected: 'отклонено', hs_cancelled: 'отменено',
+    payRule: 'За каждый доставленный заказ курьер получает в кошелёк: {rates}. Когда в кошельке наберётся {min}, он может запросить выплату. Все собранные наличные курьер сдаёт в кассу.', sample: 'пример', ePayStep: 'Этот запрос уже рассмотрен',
+    linkCourier: 'Страница курьеров: каждый курьер входит со своим именем и PIN-кодом', cmCourier: 'Курьер: {name}.',
+    cmIntro: 'Сообщение клиенту (пример)', cm_accepted: 'ваш заказ #{n} принят.', cm_cooking: 'ваш заказ #{n} готовится 🍣',
+    cm_on_the_way: 'ваш заказ #{n} в пути 🛵', cm_ready: 'ваш заказ #{n} готов! Можно забирать.', cm_done: 'приятного аппетита! Спасибо за заказ #{n}.', cm_cancelled: 'ваш заказ #{n} отменён.',
+    loadErr: 'Не удалось загрузить заказы. Проверьте интернет.', close: 'Закрыть', backspace: 'Стереть', retry: 'Повторить'
+  }
+};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dxr_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dxr_' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+  del(k) { try { localStorage.removeItem('dxr_' + k); } catch (e) { /* ignore */ } }
+};
+const ic = p => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+const I = {
+  bell: ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+  belloff: ic('<path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 8 3 8H8M3 3l18 18M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+  pin: ic('<path d="M12 21s7-6.2 7-11.6A7 7 0 0 0 5 9.4C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  print: ic('<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/>'),
+  send: ic('<path d="M21.2 3.6 2.9 10.7c-.8.3-.8 1.5 0 1.8l4.6 1.6 1.7 5.2c.3.8 1.3 1 1.9.4l2.6-2.6 4.6 3.4c.7.5 1.7.1 1.9-.8l2.8-14.1c.2-.8-.6-1.4-1.3-1.1Z"/>'),
+  scooter: ic('<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h6.5l2-7h-4M12.5 6h2.5l2 4"/>'),
+  eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeoff: ic('<path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
+  check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>')
+};
+
+const S = {
+  lang: store.get('lang', 'uz') === 'ru' ? 'ru' : 'uz', tab: 'orders', orders: [], items: [], cats: [], set: null, couriers: [], payouts: [],
+  session: store.get('session', null), live: false, sound: store.get('sound', true), showDone: false, editPrice: null, pick: null,
+  tg: Object.assign({ token: '', chat: '', forward: true, cust: true }, store.get('tg', {})), bots: {}, fresh: {}
+};
+const tok = () => (S.session && S.session.token) || '';
+const tl = (k, v) => { let s = (T[S.lang] && T[S.lang][k] != null) ? T[S.lang][k] : (T.uz[k] != null ? T.uz[k] : k); if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : '')); return s; };
+const t = tl;
+const L = o => (o ? (o[S.lang] || o.uz || '') : '');
+const money = n => fmt(n) + ' ' + t('sum');
+const lineName = l => (S.lang === 'ru' ? l.ru : l.uz);
+const ITEM = id => S.items.find(i => i.id === id);
+const zoneName = id => { const z = ((S.set && S.set.zones) || []).find(x => x.id === id); return z ? L(z) : (id || ''); };
+const tkTime = iso => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso)); } catch (e) { return ''; } };
+const tkDay = d => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(d); } catch (e) { return d.toISOString().slice(0, 10); } };
+const isToday = iso => tkDay(new Date(iso)) === tkDay(new Date());
+const shortDate = iso => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit' }).format(new Date(iso)).replace('/', '.') + ' ' + tkTime(iso); } catch (e) { return tkTime(iso); } };
+const fullPhone = d => '+998 ' + [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].join(' ');
+const whenText = o => { if (!o.when_slot || o.when_slot === 'asap') return t('asap') + (o.closed_at_order ? ' (' + t('closedNote') + ')' : ''); const p = o.when_slot.split('|'); return (p[0] === '0' ? t('today') : t('tomorrow')) + ', ' + p[1]; };
+function ago(iso) {
+  const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return t('justNow'); if (m < 60) return t('minAgo', { n: m });
+  const h = Math.floor(m / 60); return h < 24 ? t('hAgo', { n: h }) : tkTime(iso);
+}
+const yandexUrl = (lat, lon) => `https://yandex.uz/maps/?pt=${(+lon).toFixed(6)},${(+lat).toFixed(6)}&z=17&l=map`;
+const googleUrl = (lat, lon) => `https://www.google.com/maps?q=${(+lat).toFixed(6)},${(+lon).toFixed(6)}`;
+
+const SB = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+
+/* ------------------------------------------------------------------ access */
+// The restaurant signs in with its own PIN (letters or digits). Courier logins never open this page:
+// every restaurant function on the server checks that the session belongs to the restaurant.
+const noSession = e => /no_session/.test(String((e && e.message) || e || ''));
+function dropSession() { S.session = null; store.del('session'); }
+let started = false;
+async function start() {
+  renderShellText();
+  if (!tok()) { showLock(); return; }
+  try { await loadAll(); }
+  catch (e) { if (noSession(e)) { dropSession(); showLock(t('sessionEnded')); } else showOffline(); return; }
+  $('#lock').hidden = true; $('#app').hidden = false;
+  render();
+  loadBots().then(() => { if (S.tab === 'settings') renderView(); });
+  if (started) return;
+  started = true;
+  listen();
+  setTimeout(pollLoop, 60000);
+  setInterval(() => { if ((S.tab === 'orders' && !S.pick) || S.tab === 'couriers') renderView(); }, 30000);
+}
+function sessionEnded() { dropSession(); showLock(t('sessionEnded')); }
+function showOffline() {
+  $('#app').hidden = true; const box = $('#lock'); box.hidden = false;
+  box.innerHTML = `<div class="lock"><div class="lock-in"><div class="sunbig" aria-hidden="true"></div><h1>${esc(t('pinTitle'))}</h1><p class="err" role="alert">${esc(t('loadErr'))}</p>
+    <div class="btnrow" style="justify-content:center"><button class="primary" data-act="retry">${esc(t('retry'))}</button></div></div></div>`;
+}
+function showLock(msg) {
+  $('#app').hidden = true; const box = $('#lock'); box.hidden = false;
+  box.innerHTML = `<div class="lock"><form class="lock-in" id="pinForm" autocomplete="off" novalidate><div class="sunbig" aria-hidden="true"></div><h1>${esc(t('pinTitle'))}</h1><p>${esc(t('pinSub'))}</p>
+    <div class="pinbox" id="pinbox"><input id="pinInp" class="inp" type="password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="32" aria-label="${esc(t('pinLabel'))}" placeholder="${esc(t('pinLabel'))}">
+      <button type="button" class="eye" data-act="eye" aria-label="${esc(t('showPin'))}" aria-pressed="false">${I.eye}</button></div>
+    <button class="primary" type="submit" id="pinGo">${esc(t('enter'))}</button>
+    <p class="err" id="pinErr" role="alert">${esc(msg || '')}</p></form></div>`;
+  if (msg) { const b = $('#pinbox'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+  setTimeout(() => { const i = $('#pinInp'); if (i) i.focus(); }, 60);
+}
+async function tryPin() {
+  if (!SB || S.pinBusy) return;
+  const inp = $('#pinInp'), pin = ((inp && inp.value) || '').trim().toUpperCase();
+  if (!pin) { if (inp) inp.focus(); return; }
+  S.pinBusy = true; const go = $('#pinGo'); if (go) go.disabled = true;
+  let res;
+  try { res = await SB.rpc('dx_login', { who: 'kassa', pin }); } catch (e) { res = { error: e }; }
+  S.pinBusy = false;
+  const d = res && res.data;
+  if (res.error || !d || d.error || d.role !== 'kassa' || !d.token) {
+    showLock(res.error ? t('errNet') : (d && d.error === 'locked') ? t('pinLocked', { n: Math.max(1, Math.ceil((d.wait || 60) / 60)) }) : t('pinWrong'));
+    return;
+  }
+  S.session = { token: d.token, name: d.name }; store.set('session', S.session);
+  start();
+}
+
+/* -------------------------------------------------------------------- data */
+// Orders come only through dx_staff_board (with the session). dx_pulse only says "something changed".
+async function fetchBoard() {
+  const { data, error } = await SB.rpc('dx_staff_board', { tok: tok() });
+  if (error) throw error;
+  return data || {};
+}
+async function loadAll() {
+  const [b, i, c, s] = await Promise.all([
+    fetchBoard(),
+    SB.from('dx_items').select('*').order('sort'),
+    SB.from('dx_categories').select('*').order('sort'),
+    SB.from('dx_settings').select('data').eq('id', 1).single()
+  ]);
+  if (i.error || c.error || s.error) throw (i.error || c.error || s.error);
+  S.orders = b.orders || []; S.couriers = b.couriers || []; S.payouts = b.payouts || []; S.items = i.data; S.cats = c.data; S.set = s.data.data;
+}
+function listen() {
+  if (!SB.channel) return;
+  SB.channel('dx-staff')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dx_pulse', filter: 'topic=eq.board' }, () => queueResync())
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dx_items' }, p => { const i = S.items.findIndex(x => x.id === p.new.id); if (i >= 0) { S.items[i] = Object.assign(S.items[i], p.new); if (S.tab === 'menu' && !S.editPrice) renderView(); } })
+    .subscribe(st => { S.live = st === 'SUBSCRIBED'; renderLive(); if (st === 'SUBSCRIBED') queueResync(0); });
+}
+const sig = list => list.map(o => [o.id, o.status, o.rating, o.updated_at, o.courier_id].join(':')).join('|');
+const psig = (ps, cs) => (ps || []).map(p => p.id + ':' + p.status).join(',') + '/' + (cs || []).map(c => [c.id, c.busy, c.wallet ? c.wallet.available + ':' + c.wallet.today : ''].join(':')).join(',');
+const isOpen = p => p.status === 'pending' || p.status === 'approved';
+const VIEWS_WITH_ORDERS = ['orders', 'today', 'couriers'];
+let rsTimer = 0, rsBusy = false, rsAgain = false;
+function queueResync(ms) { clearTimeout(rsTimer); rsTimer = setTimeout(resync, ms == null ? 120 : ms); }
+async function resync() {   // on every pulse, after a reconnect, and every minute as a safety net
+  if (rsBusy) { rsAgain = true; return; }
+  if (!tok()) return;
+  rsBusy = true;
+  try {
+    const b = await fetchBoard(), data = b.orders || [], pays = b.payouts || [];
+    const old = new Map(S.orders.map(o => [o.id, o])), oldP = new Map(S.payouts.map(p => [p.id, p]));
+    data.forEach(o => { const was = old.get(o.id); if (was && was._tg) o._tg = was._tg; });
+    const payChanged = psig(pays, b.couriers) !== psig(S.payouts, S.couriers);
+    S.couriers = b.couriers || S.couriers; S.payouts = pays;
+    if (sig(data) !== sig(S.orders)) {
+      const fresh = data.filter(o => !old.has(o.id) && o.status === 'new');
+      const delivered = data.filter(o => { const w = old.get(o.id); return w && w.status === 'on_the_way' && o.status === 'done'; });
+      S.orders = data; renderTabs(); if (VIEWS_WITH_ORDERS.indexOf(S.tab) >= 0) renderView();
+      fresh.forEach(alertNew);
+      delivered.forEach(onDelivered);
+    } else if (payChanged) { renderTabs(); if (S.tab === 'couriers') renderView(); }
+    pays.filter(p => !oldP.has(p.id) && p.status === 'pending').forEach(alertPayout);
+    pays.filter(p => { const w = oldP.get(p.id); return w && w.status === 'pending' && p.status === 'cancelled'; })
+      .forEach(p => toast(t('rqCancelledToast', { name: p.courier })));
+  } catch (e) { if (noSession(e)) sessionEnded(); /* otherwise stay with what we have */ }
+  finally { rsBusy = false; if (rsAgain) { rsAgain = false; queueResync(0); } }
+}
+function pollLoop() { resync().finally(() => setTimeout(pollLoop, S.live ? 60000 : 15000)); }
+function onDelivered(o) {
+  toast(t('deliveredToast', { n: o.id, name: o.courier_name || '' }));
+  if (serverBots() || !S.tg.cust || !S.tg.token || !S.tg.chat) return;   // with the bot server on, the customer hears it from the bot
+  SB.rpc('dx_staff_claim_tg', { tok: tok(), order_id: o.id, kind: 'done' })   // only one restaurant screen sends it
+    .then(({ data }) => (data ? customerSample(o) : null)).catch(() => {});
+}
+function onOrder(row, isNew) {
+  if (!row || !row.id) return;
+  const i = S.orders.findIndex(o => o.id === row.id);
+  if (i >= 0) { if (S.orders[i]._tg && !row._tg) row._tg = S.orders[i]._tg; S.orders[i] = row; } else S.orders.unshift(row);
+  if (isNew && i < 0) alertNew(row);
+  renderTabs(); if (VIEWS_WITH_ORDERS.indexOf(S.tab) >= 0) renderView();
+}
+function pulseBadge(which) { const b = $(`#tabs .badge[data-b="${which}"]`); if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); } }
+function alertNew(o) {
+  S.fresh[o.id] = Date.now();
+  beep(); try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) { /* ignore */ }
+  toast(t('newOrder', { n: o.id }), true);
+  pulseBadge('orders');
+  flashTitle(t('newOrder', { n: o.id }));
+  forwardToTelegram(o);
+}
+function alertPayout(p) {   // a courier asks for his money: same signal as a new order, on the Couriers tab
+  S.fresh['p' + p.id] = Date.now();
+  beep(); try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) { /* ignore */ }
+  const msg = t('rqToast', { name: p.courier, sum: money(p.amount) });
+  toast(msg); pulseBadge('couriers'); flashTitle(msg);
+}
+let titleTimer = 0;
+function flashTitle(msg) {
+  const base = 'Donix — Restoran paneli'; let k = 0; clearInterval(titleTimer);
+  titleTimer = setInterval(() => { document.title = k++ % 2 ? base : `● ${msg}`; if (k > 12 || document.hasFocus()) { clearInterval(titleTimer); document.title = base; } }, 900);
+}
+
+/* ------------------------------------------------------------------- sound */
+let AC = null;
+function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+function beep() {
+  if (!S.sound) return; unlockAudio(); if (!AC) return;
+  try {
+    const now = AC.currentTime;
+    [[880, 0], [1320, .18], [880, .36]].forEach(([f, d]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, now + d);
+      g.gain.exponentialRampToValueAtTime(0.35, now + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, now + d + .16);
+      o.connect(g); g.connect(AC.destination); o.start(now + d); o.stop(now + d + .18);
+    });
+  } catch (e) { /* ignore */ }
+}
+
+/* ------------------------------------------------------------------ render */
+function renderShellText() { document.documentElement.lang = S.lang; }
+function renderLive() { const el = $('#live'); if (!el) return; const l = S.live ? t('live') : t('connecting'); el.classList.toggle('on', S.live); el.querySelector('span').textContent = l; el.title = l; }
+function render() {
+  renderShellText();
+  $('#barLabel').textContent = t('panel');
+  $('#lang').innerHTML = ['uz', 'ru'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('');
+  const sb = $('#soundBtn'), sl = S.sound ? t('soundOn') : t('soundOff');
+  sb.innerHTML = (S.sound ? I.bell : I.belloff) + `<span>${esc(sl)}</span>`; sb.classList.toggle('off', !S.sound); sb.setAttribute('aria-label', sl); sb.title = sl;
+  renderLive(); renderTabs(); renderView();
+}
+function renderTabs() {
+  const n = S.orders.filter(o => o.status === 'new').length, np = S.payouts.filter(isOpen).length;
+  const tabs = [['orders', t('tabOrders'), n], ['menu', t('tabMenu')], ['today', t('tabToday')], ['couriers', t('tabCouriers'), np], ['settings', t('tabSettings')]];
+  $('#tabs').innerHTML = tabs.map(x => `<button role="tab" data-act="tab" data-v="${x[0]}" aria-selected="${S.tab === x[0]}">${esc(x[1])}${x[2] ? `<span class="badge" data-b="${x[0]}">${x[2]}</span>` : ''}</button>`).join('');
+}
+function renderView() {
+  const v = $('#view'); if (!v) return;
+  const keep = S.tab === 'settings' ? Array.from(v.querySelectorAll('input.inp[id]')).map(i => [i.id, i.value]) : [];
+  v.innerHTML = VIEWS[S.tab]();
+  keep.forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });   // typed tokens survive a refresh
+  if (S.editPrice) { const inp = $('#priceInp'); if (inp) { inp.focus(); inp.select(); } }
+}
+
+// The restaurant's last step for a delivery is handing it to a courier; only that courier marks it delivered.
+const NEXT = {
+  delivery: { new: ['accepted', 'accept'], accepted: ['cooking', 'startCooking'], cooking: ['pick', 'toCourier'] },
+  pickup: { new: ['accepted', 'accept'], accepted: ['cooking', 'startCooking'], cooking: ['ready', 'markReady'], ready: ['done', 'complete'] }
+};
+function nextAction(o) {
+  const n = (NEXT[o.type] || NEXT.delivery)[o.status];
+  return n ? { next: n[0], label: t(n[1]) } : null;
+}
+function courierPicker(o) {
+  const list = S.couriers || [];
+  return `<div class="pick" role="group" aria-label="${esc(t('pickCourier'))}"><p class="pick-h">${esc(t('pickCourier'))}</p>
+    ${list.length ? list.map(c => {
+      const mine = o.status === 'on_the_way' && o.courier_id === c.id;
+      return `<button class="pick-c" data-act="assign" data-id="${o.id}" data-c="${esc(c.id)}"${mine ? ' disabled' : ''}><b>${esc(c.name)}</b><span class="${c.busy ? '' : 'free'}">${esc(c.busy ? t('courierBusy', { n: c.busy }) : t('courierFree'))}</span></button>`;
+    }).join('') : `<p class="muted">${esc(t('noCouriers'))}</p>`}
+    <button class="ghost sm" data-act="pickclose">${esc(t('close'))}</button></div>`;
+}
+function courierLine(o) {
+  if (o.type !== 'delivery' || !o.courier_name || (o.status !== 'on_the_way' && o.status !== 'done')) return '';
+  if (o.status === 'done') return `<p class="ocour done">${I.scooter}<span>${esc(t('doneBy', { name: o.courier_name, t: tkTime(o.done_at || o.updated_at) }))}</span></p>`;
+  return `<p class="ocour">${I.scooter}<span>${esc(t('onRoadBy', { name: o.courier_name, t: tkTime(o.handed_at || o.updated_at) }))}</span></p><p class="ometa">${esc(t('courierWait'))}</p>`;
+}
+function orderCard(o) {
+  const na = nextAction(o), fresh = S.fresh[o.id] && Date.now() - S.fresh[o.id] < 2500;
+  const live = o.status !== 'done' && o.status !== 'cancelled', picking = S.pick === o.id && live && o.type === 'delivery';
+  const type = o.type === 'delivery' ? `${t('delivery')}: ${zoneName(o.zone)}` : t('pickup');
+  const info = o.type === 'delivery' ? [o.address, o.landmark ? `${t('landmark')}: ${o.landmark}` : ''].filter(Boolean).map(esc).join('<br>') : '';
+  const meta = [whenText(o), o.pay === 'card' ? t('card') : t('cash'), o.sticks ? t('sticksN', { n: o.sticks }) : '', o.src === 'telegram' ? 'Telegram' : t('web')].filter(Boolean).join(' · ');
+  const tg = o._tg ? `<p class="otg ${o._tg.ok ? 'ok' : 'bad'}">${esc(o._tg.ok ? t('tgSent') : t('tgFailed', { e: o._tg.e || '' }))}</p>` : '';
+  return `<article class="ocard${fresh ? ' fresh' : ''}" style="--st:var(--st-${o.status})" data-order="${o.id}">
+    <header class="ohead"><span class="no">#${o.id}</span><span class="ost">${esc(t('os_' + o.status))}</span><span class="oago">${esc(tkTime(o.created_at))}, ${esc(ago(o.created_at))}</span></header>
+    <p class="otype">${esc(type)}</p>
+    <div class="ocust"><b>${esc(o.name)}</b><a href="tel:+998${esc(o.phone)}">${esc(fullPhone(o.phone))}</a>${o.tg_user ? `<span class="muted">@${esc(o.tg_user)}</span>` : ''}</div>
+    ${info ? `<div class="oinfo">${info}</div>` : ''}
+    ${o.lat != null && o.lon != null ? `<div class="omap"><a class="ghost sm" href="${yandexUrl(o.lat, o.lon)}" target="_blank" rel="noopener">${I.pin}${esc(t('openYandex'))}</a><a class="ghost sm" href="${googleUrl(o.lat, o.lon)}" target="_blank" rel="noopener">${esc(t('openGoogle'))}</a></div>` : ''}
+    <ul class="olines">${(o.lines || []).map(l => `<li><span>${l.q} × ${esc(lineName(l))}</span><span>${fmt(l.q * l.p)}</span></li>`).join('')}</ul>
+    <div class="ototal"><span>${esc(t('total'))}${o.fee ? ` <small class="muted">(${esc(t('fee'))} ${fmt(o.fee)})</small>` : ''}</span><span>${esc(money(o.total))}</span></div>
+    <p class="ometa">${esc(meta)}</p>
+    ${o.comment ? `<p class="ocomment">${esc(o.comment)}</p>` : ''}
+    ${courierLine(o)}
+    ${o.rating ? `<p class="rating">${'★'.repeat(o.rating)}${o.rating_comment ? ` <span class="muted">${esc(o.rating_comment)}</span>` : ''}</p>` : ''}
+    ${tg}
+    ${picking ? courierPicker(o) : `<footer class="oact">${na && live ? (na.next === 'pick'
+        ? `<button class="primary" data-act="pick" data-id="${o.id}">${I.scooter}${esc(na.label)}</button>`
+        : `<button class="primary" data-act="advance" data-id="${o.id}" data-v="${na.next}">${esc(na.label)}</button>`) : ''}
+      ${live && o.type === 'delivery' && o.status === 'on_the_way' ? `<button class="ghost" data-act="pick" data-id="${o.id}">${esc(t('changeCourier'))}</button>` : ''}
+      <button class="ghost" data-act="print" data-id="${o.id}">${I.print}${esc(t('print'))}</button>
+      ${live ? `<button class="ghost" data-act="cancel" data-id="${o.id}">${esc(t('cancel'))}</button>` : ''}</footer>`}
+  </article>`;
+}
+function reqCard(p) {
+  const ok = p.status === 'approved', fresh = S.fresh['p' + p.id] && Date.now() - S.fresh['p' + p.id] < 2500;
+  return `<article class="req${ok ? ' ok' : ''}${fresh ? ' fresh' : ''}" data-payout="${p.id}">
+    <header class="rq-h"><b>${esc(p.courier)}</b><span class="ost" style="--st:${ok ? 'var(--ok)' : 'var(--red)'}">${esc(t('rq_' + p.status))}</span><span class="oago">${esc(tkTime(p.created_at))}, ${esc(ago(p.created_at))}</span></header>
+    <p class="rq-sum">${fmt(p.amount)}<small>${esc(t('sum'))}</small></p>
+    ${ok ? `<p class="rq-note">${esc(t('rqApprovedNote'))}</p>` : ''}
+    <footer class="oact">${ok ? `<button class="primary" data-act="payout" data-id="${p.id}" data-v="paid">${esc(t('rqPaid'))}</button>`
+      : `<button class="primary" data-act="payout" data-id="${p.id}" data-v="approve">${esc(t('rqApprove'))}</button>`}
+      <button class="ghost" data-act="payout" data-id="${p.id}" data-v="reject">${esc(t('rqReject'))}</button></footer></article>`;
+}
+function payRule() {
+  const zs = (S.set && S.set.zones) || []; if (!zs.length) return '';
+  const rates = zs.map(z => `${L(z)} ${fmt(z.courierPay != null ? z.courierPay : z.fee)}`).join(', ');
+  const sample = ((S.set && S.set.sample) || []).indexOf('zones') >= 0;
+  return t('payRule', { rates: rates + (sample ? ` (${t('sample')})` : ''), min: money((S.set && S.set.cashoutMin) || 50000) });
+}
+const VIEWS = {
+  orders() {
+    const by = s => S.orders.filter(o => s.indexOf(o.status) >= 0);
+    const neu = by(['new']), kitchen = by(['accepted', 'cooking']), road = by(['on_the_way', 'ready']);
+    const done = S.orders.filter(o => (o.status === 'done' || o.status === 'cancelled') && isToday(o.updated_at || o.created_at));
+    const col = (title, color, list, empty) => `<section class="col"><h3 class="col-h"><i style="background:${color}"></i>${esc(title)} <span>${list.length}</span></h3>${list.length ? list.map(orderCard).join('') : `<p class="empty">${esc(empty)}</p>`}</section>`;
+    const shownDone = S.showDone ? done : done.slice(0, 3);
+    return `<div class="board">${col(t('colNew'), 'var(--st-new)', neu, t('noneNew'))}${col(t('colKitchen'), 'var(--st-cooking)', kitchen, t('noneCol'))}${col(t('colRoad'), 'var(--st-on_the_way)', road, t('noneCol'))}
+      <section class="col done-list"><h3 class="col-h"><i style="background:var(--st-done)"></i>${esc(t('colDone'))} <span>${done.length}</span></h3>${shownDone.length ? shownDone.map(orderCard).join('') : `<p class="empty">${esc(t('noneCol'))}</p>`}${done.length > 3 && !S.showDone ? `<button class="ghost sm more" data-act="showdone">${esc(t('showAll', { n: done.length }))}</button>` : ''}</section></div>`;
+  },
+  menu() {
+    return `<div class="panel"><p>${esc(t('menuHint'))}</p><div class="btnrow"><button class="ghost sm" data-act="resetPrices">${esc(t('resetPrices'))}</button></div>${S.cats.map(c => {
+      const list = S.items.filter(i => i.cat === c.id); if (!list.length) return '';
+      return `<div class="mcat"><h4>${esc(L(c))}</h4>${list.map(it => `<div class="mrow${it.available && !it.soon ? '' : ' off'}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : '<span></span>'}
+        <span class="nm">${esc(S.lang === 'ru' ? it.ru : it.uz)}${it.soon ? ` <span class="soonlbl">(${esc(t('soon'))})</span>` : ''}</span>
+        ${S.editPrice === it.id ? `<span class="pedit"><input id="priceInp" inputmode="numeric" value="${it.price || ''}" aria-label="${esc(S.lang === 'ru' ? it.ru : it.uz)}"><button data-act="pricesave" data-id="${esc(it.id)}">${esc(t('save'))}</button></span>`
+          : `<button class="pbtn" data-act="priceedit" data-id="${esc(it.id)}">${it.price != null ? esc(fmt(it.price)) : '—'}</button>`}
+        <button class="switch" role="switch" aria-checked="${!!it.available}" data-act="stock" data-id="${esc(it.id)}" aria-label="${esc((S.lang === 'ru' ? it.ru : it.uz) + ': ' + t('available'))}"></button></div>`).join('')}</div>`;
+    }).join('')}</div>`;
+  },
+  today() {
+    const list = S.orders.filter(o => isToday(o.created_at) && o.status !== 'cancelled');
+    if (!list.length) return `<div class="panel"><p>${esc(t('tEmpty'))}</p></div>`;
+    const rev = list.reduce((s, o) => s + o.total, 0), avg = Math.round(rev / list.length);
+    const counts = {}; list.forEach(o => (o.lines || []).forEach(l => { counts[l.id] = counts[l.id] || { q: 0, l }; counts[l.id].q += l.q; }));
+    const top = Object.values(counts).sort((a, b) => b.q - a.q).slice(0, 5);
+    const tgN = list.filter(o => o.src === 'telegram').length, cash = list.filter(o => o.pay === 'cash').length;
+    const rated = S.orders.filter(o => o.rating && o.rated_at && isToday(o.rated_at)), avgR = rated.length ? (rated.reduce((s, o) => s + o.rating, 0) / rated.length).toFixed(1) : '—';
+    const quotes = rated.filter(o => o.rating_comment).sort((a, b) => new Date(b.rated_at) - new Date(a.rated_at)).slice(0, 5);
+    return `<div class="stats"><div class="stat wide"><b>${fmt(rev)}<small>${esc(t('sum'))}</small></b><span>${esc(t('tRevenue'))}</span></div>
+      <div class="stat"><b>${list.length}</b><span>${esc(t('tOrders'))}</span></div><div class="stat"><b>${fmt(avg)}</b><span>${esc(t('tAvg'))}, ${esc(t('sum'))}</span></div>
+      <div class="stat"><b>${avgR}${rated.length ? `<small>/5 · ${rated.length}</small>` : ''}</b><span>${esc(t('tRating'))}</span></div></div>
+      <div class="panel"><h3>${esc(t('tTop'))}</h3><ol class="rank">${top.map(x => `<li>${esc(lineName(x.l))}: ${esc(t('qtyN', { n: x.q }))}</li>`).join('')}</ol></div>
+      <div class="panel"><h3>${esc(t('tSources'))}</h3><p>${esc(t('srcLine', { tg: tgN, web: list.length - tgN }))}</p><p>${esc(t('payLine', { cash, card: list.length - cash }))}</p></div>
+      <div class="panel"><h3>${esc(t('tQuotes'))}</h3>${quotes.length ? `<ul class="quotes">${quotes.map(o => `<li><b>${'★'.repeat(o.rating)}</b> #${o.id}: ${esc(o.rating_comment)}</li>`).join('')}</ul>` : `<p>${esc(t('noQuotes'))}</p>`}</div>`;
+  },
+  couriers() {
+    const open = S.payouts.filter(isOpen).sort((a, b) => a.id - b.id), past = S.payouts.filter(p => !isOpen(p));
+    const delivered = S.orders.filter(o => o.type === 'delivery' && o.status === 'done' && o.done_at && isToday(o.done_at));
+    const rows = (S.couriers || []).map(c => {   // wallet, today's work, and the cash each courier hands in
+      const w = c.wallet || {}, mine = delivered.filter(o => o.courier_id === c.id);
+      const cash = mine.filter(o => o.pay === 'cash').reduce((s, o) => s + (o.total || 0), 0);
+      const road = S.orders.filter(o => o.courier_id === c.id && o.status === 'on_the_way').length;
+      const req = open.find(p => p.courier_id === c.id);
+      const parts = [mine.length ? t('cToday', { n: mine.length, pay: fmt(w.today || 0) }) : t('cNone')];
+      if (cash) parts.push(t('cCashIn', { sum: money(cash) }));
+      if (road) parts.push(t('cOnRoad', { n: road }));
+      if (req) parts.push(t('cOpen', { sum: money(req.amount) }));
+      return `<li data-courier="${esc(c.id)}"><div class="top"><b>${esc(c.name)}</b><span class="amt"><small>${esc(t('cBalance'))}</small> ${esc(money(w.available || 0))}</span></div><div class="sub"><span>${esc(parts.join(', '))}</span></div></li>`;
+    }).join('');
+    const hist = past.map(p => `<li><div class="top"><b>${esc(p.courier)}</b><span class="amt">${esc(money(p.amount))}</span></div>
+      <div class="sub"><span>${esc(shortDate(p.paid_at || p.decided_at || p.created_at))}</span><span class="chip ${esc(p.status)}">${esc(t('hs_' + p.status))}</span></div></li>`).join('');
+    const rule = payRule();
+    return `<div class="cgrid"><section><h3 class="col-h"><i style="background:var(--red)"></i>${esc(t('rqTitle'))} <span>${open.length}</span></h3>
+        ${open.length ? open.map(reqCard).join('') : `<p class="empty">${esc(t('rqNone'))}</p>`}</section>
+      <section><div class="panel" style="margin-top:6px"><h3>${esc(t('wTitle'))}</h3>${rows ? `<ul class="wl">${rows}</ul>` : `<p>${esc(t('noCouriers'))}</p>`}</div>
+        ${hist ? `<div class="panel"><h3>${esc(t('phTitle'))}</h3><ul class="wl">${hist}</ul></div>` : ''}
+        ${rule ? `<p class="rule">${esc(rule)}</p>` : ''}</section></div>`;
+  },
+  settings() {
+    const g = S.tg, bot = (S.set && S.set.bot) || '<bot>';
+    const botsPanel = `<div class="panel" id="botsPanel"><h3>${esc(t('botsTitle'))}</h3><p>${esc(t('botsHelp'))}</p>${BOT_KINDS.map(botCard).join('')}</div>`;
+    const devicePanel = serverBots() ? '' : `<div class="panel" id="devicePanel"><h3>${esc(t('deviceTitle'))}</h3><p>${esc(t('deviceHelp'))} ${esc(t('tgHelp'))}</p>
+      <div class="field"><label for="setToken">${esc(t('token'))}</label><input id="setToken" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AA…" value="${esc(g.token)}"></div>
+      <div class="field"><label for="setChat">${esc(t('chatId'))}</label><input id="setChat" class="inp" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="-1001234567890" value="${esc(g.chat)}"></div>
+      <div id="chatpick"></div>
+      <label class="check"><input type="checkbox" id="setForward"${g.forward ? ' checked' : ''}><span>${esc(t('forward'))}</span></label>
+      <label class="check"><input type="checkbox" id="setCust"${g.cust ? ' checked' : ''}><span>${esc(t('custSample'))}</span></label>
+      <div class="btnrow"><button class="ghost" data-act="findChat" data-bot="device">${esc(t('findChat'))}</button><button class="ghost" data-act="testTg">${I.send}${esc(t('sendTest'))}</button><button class="ghost" data-act="saveTg">${esc(t('save'))}</button></div></div>`;
+    const tgPanel = (BOT_SERVER ? botsPanel : '') + devicePanel;
+    return `${tgPanel}
+      <div class="panel"><h3>${esc(t('soundTitle'))}</h3><p>${esc(t('soundHelp'))}</p><div class="btnrow"><button class="ghost" data-act="testSound">${I.bell}${esc(t('testSound'))}</button></div></div>
+      <div class="panel"><h3>${esc(t('linksTitle'))}</h3><p>${esc(t('linkClient'))}</p><span class="code">${esc(CLIENT_URL)}</span>
+        <p style="margin-top:12px">${esc(t('linkCourier'))}</p><span class="code">${esc(COURIER_URL)}</span>
+        <p style="margin-top:12px">${esc(t('linkPost'))}</p><span class="code">${esc(CLIENT_URL)}?item=ph-classic</span>
+        <p style="margin-top:12px">${esc(t('linkPostTg'))}</p><span class="code">https://t.me/${esc(bot)}?startapp=item_ph-classic</span></div>
+      <div class="panel"><h3>${esc(t('dataTitle'))}</h3><p>${esc(t('dataHelp'))}</p><div class="btnrow"><button class="ghost" data-act="wipe">${esc(t('wipe'))}</button></div></div>
+      <div class="panel"><h3>PIN</h3><p>${esc(t('pinOn'))}</p><div class="btnrow"><button class="ghost" data-act="logout">${esc(t('logout'))}</button></div></div>`;
+  }
+};
+
+/* ----------------------------------------------------------------- actions */
+function failed(e) {
+  if (noSession(e)) { sessionEnded(); return; }
+  const m = String((e && e.message) || e || '');
+  const k = { need_courier: 'eNeedCourier', courier_only: 'eCourierOnly', final: 'eFinal', bad_price: 'priceErr', bad_payout_step: 'ePayStep', not_found: 'ePayStep' }[m];
+  toast(k ? t(k) : /fetch|network/i.test(m) ? t('errNet') : t('err', { e: m }), true);
+}
+async function setStatus(id, st, courier) {
+  try {
+    const { data, error } = await SB.rpc('dx_staff_set_status', { tok: tok(), order_id: +id, st, courier: courier || null });
+    if (error) throw error;
+    S.pick = null;
+    const prev = S.orders.find(o => o.id === +id);
+    onOrder(Object.assign({}, data, prev && prev._tg ? { _tg: prev._tg } : {}), false);
+    toast(st === 'on_the_way' ? t('handedToast', { n: id, name: data.courier_name }) : t('statusToast', { n: id, s: t('os_' + st) }));
+    if (!serverBots() && S.tg.cust && S.tg.token && S.tg.chat) customerSample(data).catch(() => {});
+    queueResync(300);   // fresh "busy" counts for the courier picker
+  } catch (e) { failed(e); renderView(); }
+}
+async function payoutStep(id, act) {
+  try {
+    const { data, error } = await SB.rpc('dx_staff_payout', { tok: tok(), payout_id: +id, act });
+    if (error) throw error;
+    const p = S.payouts.find(x => x.id === +id); if (p) Object.assign(p, data);
+    const name = p ? p.courier : '', sum = money(data.amount);
+    renderTabs(); renderView();
+    toast(t({ approved: 'rqApprovedToast', paid: 'rqPaidToast', rejected: 'rqRejectedToast' }[data.status] || 'saved', { name, sum }));
+    queueResync(300);   // fresh wallet numbers
+  } catch (e) { failed(e); queueResync(0); renderView(); }
+}
+async function saveItems(changes) {
+  const { error } = await SB.rpc('dx_staff_items', { tok: tok(), changes });
+  if (error) throw error;
+}
+async function setStock(id) {
+  const it = ITEM(id); if (!it) return;
+  const next = !it.available; it.available = next; renderView();
+  try { await saveItems([{ id, available: next }]); } catch (e) { it.available = !next; renderView(); failed(e); }
+}
+async function savePrice(id) {
+  const it = ITEM(id), inp = $('#priceInp'); if (!it || !inp) return;
+  const v = parseInt(String(inp.value).replace(/\D/g, ''), 10);
+  if (!(v > 0)) { toast(t('priceErr'), true); return; }
+  const old = it.price; it.price = v; S.editPrice = null; renderView();
+  try { await saveItems([{ id, price: v }]); toast(t('saved')); } catch (e) { it.price = old; renderView(); failed(e); }
+}
+async function resetPrices() {   // back to the prices in data/menu.json (the Instagram menu)
+  try {
+    const r = await fetch('data/menu.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const orig = {}; (await r.json()).items.forEach(i => { orig[i.id] = i.price; });
+    const changed = S.items.filter(it => orig[it.id] != null && orig[it.id] !== it.price);
+    if (!changed.length) { toast(t('pricesSame')); return; }
+    await saveItems(changed.map(it => ({ id: it.id, price: orig[it.id] })));
+    changed.forEach(it => { it.price = orig[it.id]; });
+    S.editPrice = null; renderView(); toast(t('pricesReset', { n: changed.length }));
+  } catch (e) { failed(e); }
+}
+async function wipeAll() {
+  try {
+    const { error } = await SB.rpc('dx_staff_wipe', { tok: tok() });
+    if (error) throw error;
+    S.orders = []; S.payouts = []; S.pick = null; renderTabs(); renderView(); toast(t('wiped')); queueResync(0);
+  } catch (e) { failed(e); }
+}
+function printTicket(id) {
+  const o = S.orders.find(x => x.id === +id); if (!o) return;
+  const L2 = l => (S.lang === 'ru' ? l.ru : l.uz);
+  $('#ticket').innerHTML = `<h2>DONIX</h2><p class="c">#${o.id} · ${esc(tkTime(o.created_at))}</p><hr>
+    <p class="big">${esc(o.type === 'delivery' ? t('delivery') + ': ' + zoneName(o.zone) : t('pickup'))}</p>
+    ${o.type === 'delivery' ? `<p>${esc(o.address)}</p>${o.landmark ? `<p>${esc(t('landmark'))}: ${esc(o.landmark)}</p>` : ''}` : ''}
+    <p>${esc(o.name)}, ${esc(fullPhone(o.phone))}</p><p>${esc(whenText(o))}</p><hr>
+    <table>${(o.lines || []).map(l => `<tr><td>${l.q} × ${esc(L2(l))}</td><td class="r">${fmt(l.q * l.p)}</td></tr>`).join('')}</table><hr>
+    <table><tr><td>${esc(t('subtotal'))}</td><td class="r">${fmt(o.sub)}</td></tr>${o.type === 'delivery' ? `<tr><td>${esc(t('fee'))}</td><td class="r">${o.fee ? fmt(o.fee) : esc(t('free'))}</td></tr>` : ''}
+    <tr class="big"><td>${esc(t('total'))}</td><td class="r">${fmt(o.total)}</td></tr></table>
+    <p>${esc(o.pay === 'card' ? t('card') : t('cash'))}${o.sticks ? ', ' + esc(t('sticksN', { n: o.sticks })) : ''}</p>${o.comment ? `<hr><p>${esc(o.comment)}</p>` : ''}`;
+  window.print();
+}
+
+/* ---------------------------------------------------------------- telegram */
+async function tgCall(method, params, token) {
+  token = token || S.tg.token; if (!token) throw new Error('no-token');
+  const body = new URLSearchParams();
+  Object.keys(params || {}).forEach(k => { const v = params[k]; if (v != null) body.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v)); });
+  const res = await fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', body });
+  let data; try { data = await res.json(); } catch (e) { throw new Error('HTTP ' + res.status); }
+  if (!data.ok) throw new Error(data.description || ('HTTP ' + res.status));
+  return data.result;
+}
+function tgErr(e) {
+  const m = String((e && e.message) || e || '');
+  if (/unauthorized|not found/i.test(m)) return t('errToken');
+  if (/webhook|conflict/i.test(m)) return t('errWebhook');
+  if (/chat not found|chat_id/i.test(m)) return t('errChat');
+  if (/failed to fetch|network|load failed/i.test(m)) return t('errNet');
+  return m.slice(0, 120);
+}
+const he = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const MSG = {
+  uz: { title: 'Yangi buyurtma', delivery: 'Yetkazib berish', landmark: 'Mo‘ljal', locBelow: 'Joylashuv pastda', pickup: 'O‘zi olib ketadi', card: 'Karta', cash: 'Naqd', sticks: 'Tayoqchalar', sub: 'Taomlar', fee: 'Yetkazish', free: 'bepul', none: 'yo‘q', total: 'Jami', src: 'Manba', web: 'sayt', sum: 'so‘m', ymap: '📍 Yandex xarita', gmap: 'Google xarita', test: '✅ Donix: Telegram ulandi. Yangi buyurtmalar shu chatga keladi.' },
+  ru: { title: 'Новый заказ', delivery: 'Доставка', landmark: 'Ориентир', locBelow: 'Геолокация ниже', pickup: 'Самовывоз', card: 'Карта', cash: 'Наличные', sticks: 'Палочки', sub: 'Блюда', fee: 'Доставка', free: 'бесплатно', none: 'нет', total: 'Итого', src: 'Источник', web: 'сайт', sum: 'сум', ymap: '📍 Яндекс Карты', gmap: 'Google Карты', test: '✅ Donix: Telegram подключён. Новые заказы будут приходить в этот чат.' }
+};
+function orderMessage(o) {
+  const M = MSG[S.lang] || MSG.uz;
+  const parts = [
+    `🍔 <b>${M.title} #${o.id}</b>\n<i>Donix, demo</i>`,
+    [`👤 ${he(o.name)}`, `📞 ${fullPhone(o.phone)}`, o.tg_user ? `✈️ @${he(o.tg_user)}` : ''].filter(Boolean).join('\n'),
+    o.type === 'delivery' ? [`🛵 ${M.delivery}: ${he(zoneName(o.zone))}`, o.address ? `🏠 ${he(o.address)}` : '', o.landmark ? `🧭 ${M.landmark}: ${he(o.landmark)}` : '', o.lat != null ? `📍 ${M.locBelow}` : ''].filter(Boolean).join('\n') : `🏃 ${M.pickup}`,
+    [`🕒 ${he(whenText(o))}`, `💳 ${o.pay === 'card' ? M.card : M.cash}`].join('\n'),
+    (o.lines || []).map((l, i) => `${i + 1}. ${he(lineName(l))} × ${l.q} = ${fmt(l.q * l.p)}`).join('\n'),
+    `${M.sub}: ${fmt(o.sub)} ${M.sum}\n${M.fee}: ${o.type === 'delivery' ? (o.fee ? fmt(o.fee) + ' ' + M.sum : M.free) : M.none}\n<b>${M.total}: ${fmt(o.total)} ${M.sum}</b>`
+  ];
+  if (o.comment) parts.push(`💬 ${he(o.comment)}`);
+  parts.push(`${M.src}: ${o.src === 'telegram' ? 'Telegram' : M.web}`);
+  return parts.join('\n\n');
+}
+async function forwardToTelegram(o) {
+  if (serverBots() || !S.tg.forward || !S.tg.token || !S.tg.chat) return;   // the bot server sends it
+  try {
+    const { data: mine, error } = await SB.rpc('dx_staff_claim_tg', { tok: tok(), order_id: o.id, kind: 'new' });   // only one restaurant screen sends it
+    if (error || !mine) return;
+    const M = MSG[S.lang] || MSG.uz;
+    const kb = o.lat != null ? { inline_keyboard: [[{ text: M.ymap, url: yandexUrl(o.lat, o.lon) }, { text: M.gmap, url: googleUrl(o.lat, o.lon) }]] } : null;
+    const msg = await tgCall('sendMessage', { chat_id: S.tg.chat, text: orderMessage(o), parse_mode: 'HTML', reply_markup: kb });
+    if (o.lat != null) { try { await tgCall('sendLocation', { chat_id: S.tg.chat, latitude: o.lat, longitude: o.lon, reply_parameters: { message_id: msg.message_id } }); } catch (e) { /* text already arrived */ } }
+    o._tg = { ok: true };
+  } catch (e) { o._tg = { ok: false, e: tgErr(e) }; }
+  const cur = S.orders.find(x => x.id === o.id); if (cur) cur._tg = o._tg;
+  if (S.tab === 'orders') renderView();
+}
+function customerSample(o) {
+  const k = { accepted: 'cm_accepted', cooking: 'cm_cooking', on_the_way: 'cm_on_the_way', ready: 'cm_ready', done: 'cm_done', cancelled: 'cm_cancelled' }[o.status];
+  if (!k) return Promise.resolve();
+  const L0 = o.lang === 'ru' ? 'ru' : 'uz';
+  let body = (T[L0][k] || '').replace('{n}', o.id);
+  if (o.courier_name && o.status === 'on_the_way') body += ' ' + T[L0].cmCourier.replace('{name}', o.courier_name);
+  return tgCall('sendMessage', { chat_id: S.tg.chat, text: `📩 <i>${he(T[L0].cmIntro)}</i>\n\n<b>Donix</b>: ${he(o.name)}, ${he(body)}`, parse_mode: 'HTML' });
+}
+async function findChat(btn) {
+  const k = btn.dataset.bot || 'device', tokEl = $('#' + fieldId(k, 'tok')), chatId = fieldId(k, 'chat');
+  const token = ((tokEl && tokEl.value) || '').trim(); if (!token) { toast(t('needToken'), true); return; }
+  btn.disabled = true; const box = $('#' + fieldId(k, 'pick'));
+  try {
+    const ups = await tgCall('getUpdates', { limit: 100 }, token), chats = new Map();
+    ups.forEach(u => { const m = u.message || u.edited_message || u.channel_post || u.my_chat_member || (u.callback_query && u.callback_query.message); if (m && m.chat) { const c = m.chat; chats.set(String(c.id), c.title || [c.first_name, c.last_name].filter(Boolean).join(' ') || (c.username ? '@' + c.username : String(c.id))); } });
+    if (!chats.size) box.innerHTML = `<p class="warn">${esc(t('noChats'))}</p>`;
+    else if (chats.size === 1) { const id = chats.keys().next().value; $('#' + chatId).value = id; box.innerHTML = `<p class="note">${esc(t(k === 'device' ? 'chatFound' : 'chatFoundBot', { name: chats.get(id) }))}</p>`; }
+    else box.innerHTML = `<p class="note">${esc(t('chatsFound'))}</p><div class="chatpick">${Array.from(chats).map(([id, n]) => `<button class="opt" data-act="pickChat" data-bot="${k}" data-v="${esc(id)}">${esc(n)}<small>${esc(id)}</small></button>`).join('')}</div>`;
+  } catch (e) { box.innerHTML = `<p class="warn">${esc(tgErr(e))}</p>`; }
+  btn.disabled = false;
+}
+const isOn = k => !!(S.bots && S.bots[k] && S.bots[k].on);
+const serverBots = () => isOn('client') || isOn('resto');   // the server writes to the restaurant chat, so this screen doesn't
+const fieldId = (k, what) => (k === 'device' ? { tok: 'setToken', chat: 'setChat', pick: 'chatpick' }[what] : { tok: 'tok-', chat: 'chat-', pick: 'chatpick-' }[what] + k);
+function botCard(k) {
+  const b = (S.bots && S.bots[k]) || { on: false };
+  const err = b.error ? `<p class="warn">${esc(t('botLastErr', { time: tkTime(b.error_at), e: b.error }))}</p>` : '';
+  if (b.on) {
+    let text = t('bOn_' + k, { chat: b.chat || '' }), extra = '';
+    if (k === 'client' && b.chat && !isOn('resto')) text += ' ' + t('bOn_clientChat', { chat: b.chat });
+    if (k === 'resto' && !b.main_app) extra = `<p class="note">${esc(t('bNoMainApp'))}</p>`;
+    if (k === 'courier') {
+      const cs = S.bots.couriers || [], yes = cs.filter(c => c.linked).map(c => c.name), no = cs.filter(c => !c.linked).map(c => c.name);
+      extra = `<p class="who">${esc(cs.length ? [yes.length ? t('bLinked', { list: yes.join(', ') }) : '', no.length ? t('bUnlinked', { list: no.join(', ') }) : ''].filter(Boolean).join('. ') : t('bNoCouriers'))}</p>`;
+    }
+    return `<div class="bot-card" id="bot-${k}" data-on="1"><h4>${esc(t('bk_' + k))}</h4><p class="bot-ok">${I.check}${esc(t('botOnLine', { u: b.username || '' }))}</p>
+      <p>${esc(text)}</p>${extra}${err}<p class="note">${esc(t('botChange'))}</p>
+      <div class="btnrow">${b.chat ? `<button class="ghost" data-act="botTest" data-bot="${k}">${I.send}${esc(t('botTestBtn'))}</button>` : ''}<button class="ghost" data-act="botOff" data-bot="${k}">${esc(t('botOffBtn'))}</button></div></div>`;
+  }
+  const chatField = k === 'courier' ? '' : `<div class="field"><label for="chat-${k}">${esc(t(k === 'client' ? 'chatOpt' : 'chatId'))}</label><input id="chat-${k}" class="inp" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="-1001234567890" value="${esc(k === 'client' ? b.chat || '' : b.chat || '')}"></div><div id="chatpick-${k}"></div>`;
+  return `<div class="bot-card" id="bot-${k}"><h4>${esc(t('bk_' + k))}</h4><p>${esc(t('bOff_' + k))}</p>
+    <div class="field"><label for="tok-${k}">${esc(t('token'))}</label><input id="tok-${k}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AA…" value=""></div>
+    ${chatField}${err}
+    <div class="btnrow">${k === 'courier' ? '' : `<button class="ghost" data-act="findChat" data-bot="${k}">${esc(t('findChat'))}</button>`}<button class="primary" data-act="botOn" data-bot="${k}">${esc(t('botConnect'))}</button></div></div>`;
+}
+async function loadBots() {
+  if (!BOT_SERVER || !SB || !tok()) return;
+  try {
+    const { data, error } = await SB.rpc('dx_staff_bots', { tok: tok() });
+    if (error) throw error;
+    S.bots = data || {};
+  } catch (e) { if (noSession(e)) sessionEnded(); }   // an older database without the bot server: all "off"
+}
+async function botFn(action, kind) {   // the bot server checks this restaurant login itself
+  const res = await fetch(BOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, session: tok(), bot: kind }) });
+  let d = null; try { d = await res.json(); } catch (e) { throw new Error('HTTP ' + res.status); }
+  if (d && d.error === 'no_session') throw new Error('no_session');
+  return d || { ok: false, error: 'HTTP ' + res.status };
+}
+function botErr(e) {
+  const m = String((e && e.message) || e || '');
+  if (/same_bot/i.test(m)) return t('sameBot');
+  if (/bad_token|unauthorized|not found: bot|404/i.test(m)) return t('errToken');
+  if (/bad_chat|chat not found|chat_id|kicked|not a member|bot is not a member/i.test(m)) return t('errChat');
+  if (/failed to fetch|network|load failed/i.test(m)) return t('errNet');
+  return t('err', { e: m.slice(0, 140) });
+}
+function botFailed(e) { if (noSession(e) || String(e && e.message) === 'no_session') { sessionEnded(); return true; } return false; }
+async function connectBot(kind, btn) {
+  const token = (($('#tok-' + kind) || {}).value || '').trim(), chatEl = $('#chat-' + kind), chat = chatEl ? (chatEl.value || '').trim() : '';
+  if (!token) { toast(t('needToken'), true); return; }
+  if (kind === 'resto' && !chat) { toast(t('needChat'), true); return; }
+  btn.disabled = true;
+  try {
+    const { error } = await SB.rpc('dx_staff_bot_connect', { tok: tok(), bot_token: token, chat, lang: S.lang, kind });
+    if (error) throw error;
+    const r = await botFn('setup', kind);
+    if (!r.ok) throw new Error(r.error || 'setup');
+    if (kind === 'client' && S.set) S.set.bot = r.username;
+    const inp = $('#tok-' + kind); if (inp) inp.value = '';   // the token now lives on the server only
+    await loadBots(); renderView(); toast(t('botOnToast', { u: r.username }));
+  } catch (e) {
+    if (botFailed(e)) return;
+    await loadBots(); renderView(); toast(botErr(e), true);
+  }
+}
+async function testBot(kind, btn) {
+  btn.disabled = true;
+  try { const r = await botFn('test', kind); if (!r.ok) throw new Error(r.error); toast(t('botTestOk')); btn.disabled = false; }
+  catch (e) { if (botFailed(e)) return; toast(botErr(e), true); await loadBots(); renderView(); }
+}
+async function dropBot(kind) {
+  try { const r = await botFn('disconnect', kind); if (!r.ok) throw new Error(r.error); await loadBots(); renderView(); toast(t('botOffToast')); }
+  catch (e) { if (botFailed(e)) return; toast(botErr(e), true); }
+}
+async function testTg(btn) {
+  const token = ($('#setToken').value || '').trim(), chat = ($('#setChat').value || '').trim();
+  if (!token) { toast(t('needToken'), true); return; } if (!chat) { toast(t('needChat'), true); return; }
+  btn.disabled = true;
+  try { await tgCall('sendMessage', { chat_id: chat, text: (MSG[S.lang] || MSG.uz).test }, token); toast(t('testOk')); }
+  catch (e) { toast(tgErr(e), true); }
+  btn.disabled = false;
+}
+
+/* ------------------------------------------------------------------ events */
+let toastTimer = 0;
+function toast(msg, red) { const el = $('#toast'); el.textContent = msg; el.classList.toggle('red', !!red); el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
+function confirmTap(btn, label, fn) {
+  if (btn.dataset.armed === '1') { fn(); return; }
+  btn.dataset.armed = '1'; const old = btn.innerHTML; btn.textContent = label; btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.innerHTML = old; btn.classList.remove('armed'); } }, 3500);
+}
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  switch (a) {
+    case 'tab': S.tab = el.dataset.v; S.editPrice = null; S.pick = null; renderTabs(); renderView(); window.scrollTo(0, 0);
+      if (S.tab === 'settings') loadBots().then(() => { if (S.tab === 'settings') renderView(); });
+      break;
+    case 'lang': S.lang = el.dataset.v === 'ru' ? 'ru' : 'uz'; store.set('lang', S.lang); render(); break;
+    case 'sound': S.sound = !S.sound; store.set('sound', S.sound); if (S.sound) { unlockAudio(); beep(); } render(); break;
+    case 'testSound': unlockAudio(); const was = S.sound; S.sound = true; beep(); S.sound = was; break;
+    case 'advance': el.disabled = true; setStatus(id, el.dataset.v); break;
+    case 'pick': S.pick = +id; renderView(); { const f = $(`.ocard[data-order="${+id}"] .pick-c:not([disabled])`); if (f) f.focus({ preventScroll: true }); } break;
+    case 'pickclose': S.pick = null; renderView(); break;
+    case 'assign': $$('.pick-c').forEach(b => { b.disabled = true; }); setStatus(id, 'on_the_way', el.dataset.c); break;
+    case 'cancel': confirmTap(el, t('cancelConfirm'), () => setStatus(id, 'cancelled')); break;
+    case 'print': printTicket(id); break;
+    case 'payout': {
+      const v = el.dataset.v, p = S.payouts.find(x => x.id === +id);
+      if (v === 'reject') confirmTap(el, t('rqRejectConfirm'), () => { el.disabled = true; payoutStep(id, 'reject'); });
+      else if (v === 'paid') confirmTap(el, t('rqPaidConfirm', { sum: money(p ? p.amount : 0) }), () => { el.disabled = true; payoutStep(id, 'paid'); });
+      else { el.disabled = true; payoutStep(id, 'approve'); }
+      break;
+    }
+    case 'showdone': S.showDone = true; renderView(); break;
+    case 'stock': setStock(id); break;
+    case 'priceedit': S.editPrice = id; renderView(); break;
+    case 'pricesave': savePrice(id); break;
+    case 'wipe': confirmTap(el, t('wipeConfirm'), wipeAll); break;
+    case 'resetPrices': confirmTap(el, t('resetConfirm'), resetPrices); break;
+    case 'findChat': findChat(el); break;
+    case 'testTg': testTg(el); break;
+    case 'pickChat': { const c = $('#' + fieldId(el.dataset.bot || 'device', 'chat')); if (c) c.value = el.dataset.v; break; }
+    case 'botOn': connectBot(el.dataset.bot || 'client', el); break;
+    case 'botTest': testBot(el.dataset.bot || 'client', el); break;
+    case 'botOff': confirmTap(el, t('botOffConfirm'), () => { el.disabled = true; dropBot(el.dataset.bot || 'client'); }); break;
+    case 'saveTg':
+      S.tg = { token: ($('#setToken').value || '').trim(), chat: ($('#setChat').value || '').trim(), forward: $('#setForward').checked, cust: $('#setCust').checked };
+      store.set('tg', S.tg); toast(t('saved')); break;
+    case 'logout': { const old = tok(); dropSession(); SB.rpc('dx_logout', { tok: old }).then(() => location.reload(), () => location.reload()); break; }
+    case 'eye': {
+      const inp = $('#pinInp'), show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password'; el.setAttribute('aria-pressed', String(show)); el.setAttribute('aria-label', t(show ? 'hidePin' : 'showPin'));
+      el.innerHTML = show ? I.eyeoff : I.eye; inp.focus(); break;
+    }
+    case 'retry': start(); break;
+  }
+});
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'pinForm') { e.preventDefault(); tryPin(); } });
+document.addEventListener('keydown', e => {
+  if (S.pick && e.key === 'Escape') { S.pick = null; renderView(); return; }
+  if (S.editPrice && e.target && e.target.id === 'priceInp') { if (e.key === 'Enter') savePrice(S.editPrice); if (e.key === 'Escape') { S.editPrice = null; renderView(); } }
+});
+
+{ // opened as the Mini App of the restaurant bot: full height, black top bar like the page
+  const W = window.Telegram && window.Telegram.WebApp;
+  if (W && W.initData) { try { W.ready(); W.expand(); if (W.isVersionAtLeast && W.isVersionAtLeast('6.1')) W.setHeaderColor('#000000'); } catch (e) { /* older Telegram */ } }
+}
+if (!SB) { document.body.innerHTML = '<p style="padding:24px">Supabase ulanmadi. Internetni tekshirib, sahifani yangilang.</p>'; } else start();
+})();
+</script>
+</body>
+</html>

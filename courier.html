@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Donix — Kuryer</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23D9380F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/latin-ext-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/cyrillic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5.3.2/700.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --red:#D9380F;--red-press:#B02C08;--red-tint:#FDEEE7;
+  --ink:#000;--ink-2:#3C3C3C;--ink-3:#77736E;
+  --paper:#FFF;--bg:#F4F2EF;--line:#E6E2DC;--ok:#138A48;--road:#1C64F2;--road-tint:#EAF1FE;
+  --display:'Dela Gothic One','Onest',system-ui,sans-serif;
+  --body:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button[disabled]{cursor:default;opacity:.5}
+a{color:inherit}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:10px}
+.ic{width:18px;height:18px;flex:none}
+.muted{color:var(--ink-3)}
+
+/* login */
+.login{min-height:100vh;display:flex;flex-direction:column;background:var(--paper)}
+.login-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.brand i{width:22px;height:22px;border-radius:50%;background:var(--red)}
+.brand span{font:400 16px/1 var(--display)}
+.login-in{width:min(380px,100%);margin:0 auto;padding:18px 20px 40px;text-align:center}
+.sunbig{width:84px;height:84px;margin:10px auto 18px;border-radius:50%;background:var(--red)}
+.login h1{font:400 30px/1.1 var(--display)}
+.login p.sub{margin-top:8px;color:var(--ink-3);font-size:15px}
+.names{display:grid;gap:10px;margin-top:24px;text-align:left}
+.name{display:flex;align-items:center;justify-content:space-between;min-height:62px;padding:0 18px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font:600 19px/1 var(--body)}
+.name:active,.name:hover{border-color:var(--ink)}
+.name .ic{color:var(--ink-3)}
+.backlink{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:10px;color:var(--ink-2);font-weight:600;font-size:14px}
+.dots{display:flex;justify-content:center;gap:12px;margin:24px 0 20px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pad button{height:64px;border-radius:18px;background:var(--bg);font:600 24px/1 var(--body);display:grid;place-items:center}
+.pad button:active{background:var(--line)}
+.pad .go{background:var(--red);color:#fff;font-size:16px}
+.pad .go:active{background:var(--red-press)}
+.pad .ic{width:24px;height:24px}
+.err{min-height:20px;margin-top:14px;color:var(--red-press);font-size:14px}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:#fff}
+.logo{display:inline-flex;align-items:center;gap:9px}
+.logo i{width:24px;height:24px;border-radius:50%;background:var(--red)}
+.logo span{font:400 17px/1 var(--display);white-space:nowrap;color:#FFC20E}
+.logo small{margin-left:4px;color:#BDB8B1;font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:#BDB8B1;font-size:13px}
+.live i{width:8px;height:8px;border-radius:50%;background:#8A857E}
+.live.on i{background:#2BD47D;box-shadow:0 0 0 3px rgba(43,212,125,.22)}
+.barbtn{display:inline-grid;place-items:center;width:36px;height:34px;border-radius:10px;background:#1F1F1F;color:#fff}
+.barbtn.off{color:#8A857E}
+.lang{display:flex;padding:3px;border-radius:999px;background:#1F1F1F}
+.lang button{min-width:38px;height:28px;border-radius:999px;font-weight:600;font-size:12.5px;color:#BDB8B1}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.lang.light{background:var(--bg)}
+.lang.light button{color:var(--ink-3)}
+.lang.light button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* main */
+.main{max-width:600px;margin:0 auto;padding:14px 16px 60px}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.hello p{font-size:13px}
+.hello h1{font:400 30px/1.05 var(--display);overflow-wrap:anywhere}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.ghost.sm{height:36px;padding:0 12px;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{padding:14px 16px;border-radius:16px;background:var(--paper);min-width:0}
+.stat b{display:block;font:400 26px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.stat b.amt{font-size:22px}
+.stat b small{font:600 14px var(--body);color:var(--ink-3)}
+.stat > span{display:block;margin-top:4px;color:var(--ink-3);font-size:13px}
+.stat.earn b{color:var(--ok)}
+.mp{white-space:nowrap}
+.stat.on{background:var(--road);color:#fff}
+.stat.on > span{color:#D5E2FD}
+.sec{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-weight:600;font-size:15px;color:var(--ink-2)}
+.sec span{color:var(--ink-3);font-weight:500}
+.empty{padding:26px 18px;border-radius:16px;border:1px dashed #D3CDC5;color:var(--ink-3);text-align:center;font-size:14.5px;line-height:1.5}
+
+/* delivery card */
+.dcard{margin-bottom:12px;padding:16px;border-radius:18px;background:var(--paper);border-left:5px solid var(--road)}
+.dcard.fresh{animation:fresh 1.8s var(--ease)}
+@keyframes fresh{0%,40%{box-shadow:0 0 0 4px rgba(28,100,242,.45)}100%{box-shadow:0 0 0 0 rgba(28,100,242,0)}}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.dhead .no{font:400 24px/1 var(--display)}
+.dhead .since{color:var(--ink-3);font-size:13px;text-align:right}
+.who{margin-top:10px;font-weight:700;font-size:18px}
+.call{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:54px;padding:0 16px;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none}
+.call .ic{width:20px;height:20px}
+.call span{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.call small{margin-left:auto;color:#BDB8B1;font-size:13px;white-space:nowrap}
+@media (max-width:380px){ .call small{display:none} }   /* the number stays on one line */
+.addr{margin-top:12px;font-size:16px;line-height:1.45}
+.addr p + p{margin-top:2px;font-size:14.5px}
+.maps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slot{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;background:#FFF6D9;color:#5C4400;font-weight:600;font-size:14px}
+.pay{margin-top:12px;padding:12px 14px;border-radius:14px;font-weight:700;font-size:16.5px;font-variant-numeric:tabular-nums}
+.pay.cash{background:var(--red-tint);color:var(--red-press)}
+.pay.card{background:var(--bg);color:var(--ink-2)}
+.lines{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.lines summary{cursor:pointer;color:var(--ink-2);font-size:14px;padding:4px 0}
+.lines ul{list-style:none;margin-top:4px}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:14.5px}
+.comment{margin-top:10px;padding:8px 10px;border-radius:10px;background:#FFF6D9;color:#5C4400;font-size:14px}
+.done{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;margin-top:14px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+.done:active{background:var(--red-press)}
+.done .ic{width:22px;height:22px}
+.done.armed{background:var(--ok)}
+.donel{list-style:none;padding:4px 14px;border-radius:16px;background:var(--paper)}
+.donel li span.r em{display:block;font-style:normal;color:var(--ok);font-weight:600;font-size:13px}
+/* wallet */
+/* wallet: the first thing under the name, like the wallet in the EDUNEST teacher cabinet */
+.wallet{padding:16px;border-radius:20px;border:1px solid #CDEAD8;background:linear-gradient(105deg,var(--paper) 48%,#E2F4E9 100%)}
+.w-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'ic main eye' 'ic note note';gap:0 14px;align-items:start}
+.w-ic{grid-area:ic}
+.w-main{grid-area:main;min-width:0}
+.w-eye{grid-area:eye}
+.w-note{grid-area:note}
+.w-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--ok);color:#fff;box-shadow:0 6px 16px rgba(19,138,72,.28)}
+.w-ic .ic{width:26px;height:26px}
+.w-label{font-weight:600;font-size:14px;color:var(--ink-2)}
+.w-sum{margin-top:2px;font:400 30px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.w-sum small{font:600 16px var(--body);color:var(--ink-3)}
+.w-note{display:flex;gap:6px;align-items:flex-start;margin-top:4px;color:var(--ink-3);font-size:13.5px;line-height:1.4}
+.w-note .ic{width:16px;height:16px;margin-top:1px}
+.wallet.pending .w-note{color:var(--ink-2);font-weight:600}
+.wallet.approved .w-note{color:var(--ok);font-weight:600}
+.w-eye{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--ink-2)}
+.w-bar{height:6px;margin-top:14px;border-radius:99px;background:#D3ECDD;overflow:hidden}
+.w-bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.cashout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:14px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.cashout:active{background:var(--red-press)}
+.w-cancel{margin-top:12px;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:13.5px}
+.w-how{margin-top:12px;color:var(--ink-3);font-size:13px;line-height:1.5}
+.w-how summary{display:inline-flex;align-items:center;gap:4px;min-height:32px;font-weight:600;color:var(--ink-2);cursor:pointer;list-style:none}
+.w-how summary::-webkit-details-marker{display:none}
+.w-how summary .ic{width:16px;height:16px;transition:transform .2s var(--ease)}
+.w-how[open] summary .ic{transform:rotate(180deg)}
+.w-how p{margin-top:2px}
+@media (max-width:380px){ .w-row{column-gap:10px} .w-ic{width:44px;height:44px;border-radius:14px} .w-ic .ic{width:22px;height:22px} .w-eye{width:40px;height:40px} .w-sum{font-size:26px} }
+.payl{list-style:none;padding:4px 14px;border-radius:16px;background:var(--paper)}
+.payl li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.payl li:last-child{border-bottom:0}
+.payl li b{font-variant-numeric:tabular-nums}
+.payl .st{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--ink-2);white-space:nowrap}
+.payl .st.paid{background:#E3F4EA;color:var(--ok)}
+.payl .st.rejected{background:var(--red-tint);color:var(--red-press)}
+.donel li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.donel li:last-child{border-bottom:0}
+.donel li b{font-weight:700}
+.donel li span.r{text-align:right;font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;top:12px;z-index:70;max-width:calc(100% - 32px);padding:11px 16px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translate(-50%,-170%);transition:transform .35s var(--ease)}
+.toast{visibility:hidden;transition:transform .35s var(--ease),visibility 0s linear .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s var(--ease)}
+.toast.red{background:var(--red)}
+.off-box{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper);text-align:center}
+.primary{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 20px;border-radius:12px;background:var(--red);color:#fff;font-weight:700}
+
+@media (max-width:420px){ .logo small{display:none} .live span{display:none} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div id="login" hidden></div>
+<div id="app" hidden>
+  <header class="bar">
+    <span class="logo"><i aria-hidden="true"></i><span>DONIX</span><small id="barLabel"></small></span>
+    <span class="live" id="live"><i></i><span></span></span>
+    <button class="barbtn" id="soundBtn" data-act="sound"></button>
+    <div class="lang" id="lang" role="group"></div>
+  </header>
+  <main class="main" id="view"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+// Courier page. It is separate from restaurant.html: a courier signs in with their own name and PIN,
+// sees only the orders the restaurant handed to them, and can only mark those delivered.
+const SB_URL = 'https://tykflgxejfptzwlyumgk.supabase.co';
+const SB_KEY = 'sb_publishable_cdoTasWqL6NbzY_4bnpILA_wgcthsTS';
+const BOT_URL = SB_URL + '/functions/v1/dx-bot';     // the bot server; it checks this login and Telegram's signature itself
+const TGW = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(TGW && TGW.initData);                // opened as the Mini App of the courier bot
+
+const T = {
+  uz: {
+    title: 'Kuryer', pickName: 'Ismingizni tanlang', loading: 'Yuklanmoqda…', noCouriers: 'Kuryerlar hali qo‘shilmagan. Restoranga murojaat qiling.',
+    otherName: 'Boshqa ism', pinSub: 'PIN kodni kiriting', enter: 'Kirish', backspace: 'O‘chirish',
+    pinWrong: 'PIN noto‘g‘ri', pinLocked: 'Juda ko‘p noto‘g‘ri urinish. {n} daqiqadan keyin qayta urinib ko‘ring.', sessionEnded: 'Sessiya tugadi. Qayta kiring.',
+    errNet: 'Internet bilan muammo. Qayta urinib ko‘ring.', retry: 'Qayta urinish', live: 'Jonli', connecting: 'Ulanmoqda…', soundOn: 'Ovoz yoqilgan', soundOff: 'Ovoz o‘chiq',
+    logout: 'Chiqish', sRoad: 'yo‘lda', sDone: 'bugun yetkazildi', sCash: 'naqd, kassaga topshiriladi', sEarn: 'bugun topildi', secRoad: 'Yo‘lda', secDone: 'Bugun yetkazilgan',
+    empty: 'Hozircha sizda buyurtma yo‘q. Restoran buyurtmani sizga berganda shu yerda paydo bo‘ladi va ovoz chiqadi.',
+    since: '{t} dan beri yo‘lda', call: 'Qo‘ng‘iroq', landmark: 'Mo‘ljal', openYandex: 'Yandex xarita', openGoogle: 'Google xarita', searchMap: 'Manzilni xaritada qidirish',
+    slot: 'Mijoz so‘ragan vaqt: {w}', today: 'Bugun', tomorrow: 'Ertaga', payCash: 'Naqd: {sum} oling', payCard: 'Karta orqali: {sum}',
+    itemsN: '{n} ta taom', sticksN: 'Tayoqchalar: {n}', delivered: 'Yetkazildi', deliveredConfirm: 'Ha, yetkazildi',
+    doneToast: '#{n} yetkazildi. Rahmat!', newToast: 'Yangi buyurtma #{n}', goneCancelled: '#{n} bekor qilindi', goneMoved: '#{n} boshqa kuryerga berildi',
+    tgLinked: 'Telegram ulandi: sizga berilgan buyurtmalar botga ham keladi.', eNotYours: 'Bu buyurtma endi sizda emas', eCancelled: 'Bu buyurtma bekor qilingan', cash: 'naqd', card: 'karta', sum: 'so‘m',
+    walletTitle: 'Hamyon', ming: 'ming', mln: 'mln', cashout: 'Pulni yechib olish', cashNeed: '{min}dan yechib olish mumkin. Yana {sum} kerak.', cashNeedHidden: '{min}dan yechib olish mumkin.',
+    cashReady: 'Yechib olish mumkin', hideSum: 'Summani yashirish', showSum: 'Summani ko‘rsatish', howTitle: 'Qanday hisoblanadi?',
+    howText: 'Har bir yetkazilgan buyurtma uchun hamyoningizga tushadi: {rates}. Yig‘ilgan naqd pulning hammasini kassaga topshirasiz. Hamyonda {min} yig‘ilganda pulni yechib olishni so‘raysiz, restoran tasdiqlab, pulni beradi.',
+    cashSent: 'So‘rov yuborildi: {sum}. Restoran tasdiqlashini kuting.', cashApproved: 'Tasdiqlandi: {sum}. Pulni kassadan oling.', cashCancel: 'So‘rovni bekor qilish',
+    tSent: 'So‘rov yuborildi', tApproved: 'So‘rovingiz tasdiqlandi. Pulni kassadan oling.', tPaid: '{sum} berildi. Rahmat!', tRejected: 'So‘rov rad etildi. Restoran bilan gaplashing.', tCancelled: 'So‘rov bekor qilindi',
+    sample: 'namuna', payHistory: 'To‘lovlar',
+    hs_pending: 'kutilmoqda', hs_approved: 'tasdiqlandi', hs_paid: 'berildi', hs_rejected: 'rad etildi', hs_cancelled: 'bekor qilindi',
+    eBelowMin: 'Hamyonda kamida {min} bo‘lishi kerak', eOpen: 'Sizda ochiq so‘rov bor', eNotPending: 'So‘rov allaqachon ko‘rib chiqilgan'
+  },
+  ru: {
+    title: 'Курьер', pickName: 'Выберите своё имя', loading: 'Загрузка…', noCouriers: 'Курьеры ещё не добавлены. Обратитесь в ресторан.',
+    otherName: 'Другое имя', pinSub: 'Введите PIN-код', enter: 'Войти', backspace: 'Стереть',
+    pinWrong: 'Неверный PIN', pinLocked: 'Слишком много неверных попыток. Попробуйте через {n} мин.', sessionEnded: 'Сеанс завершён. Войдите снова.',
+    errNet: 'Проблема с интернетом. Попробуйте ещё раз.', retry: 'Повторить', live: 'Онлайн', connecting: 'Подключение…', soundOn: 'Звук включён', soundOff: 'Звук выключен',
+    logout: 'Выйти', sRoad: 'в пути', sDone: 'доставлено сегодня', sCash: 'наличные, сдать в кассу', sEarn: 'заработано сегодня', secRoad: 'В пути', secDone: 'Доставлено сегодня',
+    empty: 'Пока заказов нет. Когда ресторан передаст вам заказ, он появится здесь со звуковым сигналом.',
+    since: 'в пути с {t}', call: 'Позвонить', landmark: 'Ориентир', openYandex: 'Яндекс Карты', openGoogle: 'Google Карты', searchMap: 'Найти адрес на карте',
+    slot: 'Время, которое выбрал клиент: {w}', today: 'Сегодня', tomorrow: 'Завтра', payCash: 'Наличные: получить {sum}', payCard: 'Картой: {sum}',
+    itemsN: 'Блюд: {n}', sticksN: 'Палочки: {n}', delivered: 'Доставлено', deliveredConfirm: 'Да, доставлено',
+    doneToast: '#{n} доставлен. Спасибо!', newToast: 'Новый заказ #{n}', goneCancelled: '#{n} отменён', goneMoved: '#{n} передан другому курьеру',
+    tgLinked: 'Telegram подключён: ваши заказы будут приходить и в бот.', eNotYours: 'Этот заказ больше не ваш', eCancelled: 'Этот заказ отменён', cash: 'наличные', card: 'карта', sum: 'сум',
+    walletTitle: 'Кошелёк', ming: 'тыс.', mln: 'млн', cashout: 'Вывести деньги', cashNeed: 'Вывод от {min}. Не хватает {sum}.', cashNeedHidden: 'Вывод от {min}.',
+    cashReady: 'Можно вывести', hideSum: 'Скрыть сумму', showSum: 'Показать сумму', howTitle: 'Как считается?',
+    howText: 'За каждый доставленный заказ в кошелёк поступает: {rates}. Все собранные наличные вы сдаёте в кассу. Когда в кошельке наберётся {min}, запросите выплату: ресторан подтвердит её и выдаст деньги.',
+    cashSent: 'Запрос отправлен: {sum}. Ждите подтверждения ресторана.', cashApproved: 'Подтверждено: {sum}. Заберите деньги в кассе.', cashCancel: 'Отменить запрос',
+    tSent: 'Запрос отправлен', tApproved: 'Запрос подтверждён. Заберите деньги в кассе.', tPaid: 'Выдано {sum}. Спасибо!', tRejected: 'Запрос отклонён. Поговорите с рестораном.', tCancelled: 'Запрос отменён',
+    sample: 'пример', payHistory: 'Выплаты',
+    hs_pending: 'ждёт', hs_approved: 'подтверждено', hs_paid: 'выдано', hs_rejected: 'отклонено', hs_cancelled: 'отменено',
+    eBelowMin: 'В кошельке должно быть не меньше {min}', eOpen: 'У вас уже есть открытый запрос', eNotPending: 'Запрос уже рассмотрен'
+  }
+};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');   // no line break inside a number
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dxc_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dxc_' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+  del(k) { try { localStorage.removeItem('dxc_' + k); } catch (e) { /* ignore */ } }
+};
+const ic = p => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
+const I = {
+  bell: ic('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+  belloff: ic('<path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 8 3 8H8M3 3l18 18M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'),
+  phone: ic('<path d="M6.6 3.5h2.6l1.6 4.3-2 1.3a11.5 11.5 0 0 0 6.1 6.1l1.3-2 4.3 1.6v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/>'),
+  pin: ic('<path d="M12 21s7-6.2 7-11.6A7 7 0 0 0 5 9.4C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), clock: ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  right: ic('<path d="m9 5 7 7-7 7"/>'), left: ic('<path d="m15 5-7 7 7 7"/>'),
+  back: ic('<path d="M21 7H9l-6 5 6 5h12zM16 10l-4 4M12 10l4 4"/>'),
+  cashout: ic('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>'),
+  wallet: ic('<path d="M17.5 8V5.8a1.3 1.3 0 0 0-1.6-1.3L5.6 6.9A2.4 2.4 0 0 0 3.8 9.2"/><rect x="3.5" y="8" width="17" height="12" rx="2.5"/><path d="M20.5 11.5h-3.3a2 2 0 0 0 0 4h3.3"/>'),
+  eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'),
+  eyeoff: ic('<path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
+  lock: ic('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+  down: ic('<path d="m6 9 6 6 6-6"/>')
+};
+
+const S = {
+  lang: store.get('lang', 'uz') === 'ru' ? 'ru' : 'uz', session: store.get('session', null), list: null, listErr: false,
+  who: null, pin: '', busy: false, me: null, active: [], done: [], cancelled: [], wallet: null, set: null, live: false,
+  sound: store.get('sound', true), hide: store.get('hide', false), fresh: {}
+};
+const tok = () => (S.session && S.session.token) || '';
+const t = (k, v) => { let s = (T[S.lang] && T[S.lang][k] != null) ? T[S.lang][k] : (T.uz[k] != null ? T.uz[k] : k); if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : '')); return s; };
+const L = o => (o ? (o[S.lang] || o.uz || '') : '');
+const money = n => fmt(n) + '\u00a0' + t('sum');
+function mingParts(n) {   // 587700 -> [[587,'ming'],[700,'']]; 2865000 -> [[2,'mln'],[865,'ming']]
+  n = Math.max(0, Math.round(n || 0));
+  const out = [], mln = Math.floor(n / 1e6), th = Math.floor(n / 1000) % 1000, r = n % 1000;
+  if (mln) out.push([mln, 'mln']); if (th) out.push([th, 'ming']); if (r || !out.length) out.push([r, '']);
+  return out;
+}
+const MASK = '•••';
+const ming = n => mingParts(n).map(([v, u]) => (u ? v + '\u00a0' + t(u) : String(v))).join(' ') + '\u00a0' + t('sum');
+const mingHtml = n => mingParts(n).map(([v, u]) => `<span class="mp">${v}${u ? ` <small>${esc(t(u))}</small>` : ''}</span>`).join(' ') + ` <small>${esc(t('sum'))}</small>`;
+// the courier's own earnings can be hidden with the eye button (the cash he collects for the restaurant is not)
+const mine = n => (S.hide ? MASK + '\u00a0' + t('sum') : ming(n));
+const mineHtml = n => (S.hide ? `<span class="mp">${MASK}</span> <small>${esc(t('sum'))}</small>` : mingHtml(n));
+const tkTime = iso => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso)); } catch (e) { return ''; } };
+const fullPhone = d => '+998 ' + [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].join(' ');
+const zoneName = id => { const z = ((S.set && S.set.zones) || []).find(x => x.id === id); return z ? L(z) : ''; };
+const whenText = w => { const p = String(w || '').split('|'); return p.length === 2 ? (p[0] === '0' ? t('today') : t('tomorrow')) + ', ' + p[1] : ''; };
+const yandexUrl = (lat, lon) => `https://yandex.uz/maps/?pt=${(+lon).toFixed(6)},${(+lat).toFixed(6)}&z=17&l=map`;
+const googleUrl = (lat, lon) => `https://www.google.com/maps?q=${(+lat).toFixed(6)},${(+lon).toFixed(6)}`;
+const yandexSearch = q => `https://yandex.uz/maps/?text=${encodeURIComponent(q)}`;
+const noSession = e => /no_session/.test(String((e && e.message) || e || ''));
+const SB = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+
+/* ------------------------------------------------------------------- login */
+async function loadList() {
+  try { const { data, error } = await SB.rpc('dx_courier_list'); if (error) throw error; S.list = data || []; S.listErr = false; }
+  catch (e) { S.list = []; S.listErr = true; }
+}
+function langSwitch(cls) { return `<div class="lang ${cls || ''}" role="group">${['uz', 'ru'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>`; }
+function showLogin(msg) {
+  $('#app').hidden = true; const box = $('#login'); box.hidden = false;
+  document.documentElement.lang = S.lang;
+  const who = S.who && (S.list || []).find(c => c.id === S.who);
+  let inner;
+  if (!who) {
+    S.who = null;
+    const names = S.list === null ? `<p class="sub">${esc(t('loading'))}</p>`
+      : S.listErr ? `<button class="primary" data-act="relist">${esc(t('retry'))}</button>`
+      : S.list.length ? S.list.map(c => `<button class="name" data-act="who" data-id="${esc(c.id)}"><span>${esc(c.name)}</span>${I.right}</button>`).join('')
+      : `<p class="sub">${esc(t('noCouriers'))}</p>`;
+    inner = `<div class="sunbig" aria-hidden="true"></div><h1>${esc(t('title'))}</h1><p class="sub">${esc(t('pickName'))}</p>
+      <div class="names">${names}</div><p class="err" role="alert">${esc(msg || (S.listErr ? t('errNet') : ''))}</p>`;
+  } else {
+    const n = Math.max(5, S.pin.length);
+    inner = `<button class="backlink" data-act="who" data-id="">${I.left}${esc(t('otherName'))}</button>
+      <h1 style="margin-top:14px">${esc(who.name)}</h1><p class="sub">${esc(t('pinSub'))}</p>
+      <div class="dots" id="dots" aria-hidden="true">${Array.from({ length: n }, (x, i) => `<i class="${i < S.pin.length ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-act="pin" data-v="${d}">${d}</button>`).join('')}
+        <button data-act="pinback" aria-label="${esc(t('backspace'))}">${I.back}</button><button data-act="pin" data-v="0">0</button>
+        <button class="go" data-act="pingo"${S.pin.length < 4 || S.busy ? ' disabled' : ''}>${esc(t('enter'))}</button></div>
+      <p class="err" id="pinErr" role="alert">${esc(msg || '')}</p>`;
+  }
+  box.innerHTML = `<div class="login"><header class="login-top"><span class="brand"><i aria-hidden="true"></i><span>DONIX</span></span>${langSwitch('light')}</header><div class="login-in">${inner}</div></div>`;
+  if (msg && who) { const d = $('#dots'); if (d) d.classList.add('shake'); }
+}
+async function tryLogin() {
+  if (!SB || S.busy || !S.who || S.pin.length < 4) return;
+  S.busy = true; showLogin();
+  let res;
+  try { res = await SB.rpc('dx_login', { who: S.who, pin: S.pin }); } catch (e) { res = { error: e }; }
+  S.busy = false; S.pin = '';
+  const d = res && res.data;
+  if (res.error || !d || d.error || d.role !== 'courier' || !d.token) {
+    showLogin(res.error ? t('errNet') : (d && d.error === 'locked') ? t('pinLocked', { n: Math.max(1, Math.ceil((d.wait || 60) / 60)) }) : t('pinWrong'));
+    return;
+  }
+  S.session = { token: d.token, id: d.id, name: d.name }; store.set('session', S.session);
+  if (started) { location.reload(); return; }   // a different courier on this phone: start clean
+  start();
+}
+
+/* -------------------------------------------------------------------- data */
+let started = false;
+async function start() {
+  document.documentElement.lang = S.lang;
+  if (!tok()) { if (S.list === null) { showLogin(); await loadList(); } showLogin(); return; }
+  try { await loadAll(); }
+  catch (e) {
+    if (noSession(e)) { dropSession(); await loadList(); showLogin(t('sessionEnded')); }
+    else showOffline();
+    return;
+  }
+  $('#login').hidden = true; $('#login').innerHTML = ''; $('#app').hidden = false;
+  render();
+  linkTelegram();
+  if (started) return;
+  started = true;
+  listen();
+  setTimeout(pollLoop, 60000);
+  setInterval(() => { if (!$('#app').hidden) renderMain(); }, 60000);
+}
+function linkTelegram() {   // inside the courier bot: this Telegram account belongs to this courier (once per phone)
+  if (!inTG || !tok()) return;
+  const u = TGW.initDataUnsafe && TGW.initDataUnsafe.user, key = 'tglink_' + (u && u.id) + '_' + (S.session && S.session.id);
+  if (!u || !u.id || store.get(key, false)) return;
+  const send = () => fetch(BOT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'link', session: tok(), init: TGW.initData }) })
+    .then(r => r.json()).then(d => { if (d && d.ok) { store.set(key, true); if (d.first) toast(t('tgLinked')); } })
+    .catch(() => { /* offline: tried again next time the app opens */ });
+  let asked = false;
+  try {
+    if (!u.allows_write_to_pm && TGW.requestWriteAccess && TGW.isVersionAtLeast && TGW.isVersionAtLeast('6.9')) { asked = true; TGW.requestWriteAccess(() => send()); }
+  } catch (e) { asked = false; }
+  if (!asked) send();
+}
+function dropSession() { S.session = null; store.del('session'); }
+function sessionEnded() { dropSession(); S.who = null; loadList().then(() => showLogin(t('sessionEnded'))); }
+function showOffline() {
+  $('#app').hidden = true; const box = $('#login'); box.hidden = false;
+  box.innerHTML = `<div class="off-box"><div><div class="sunbig" aria-hidden="true"></div><p class="err" role="alert">${esc(t('errNet'))}</p><button class="primary" style="margin-top:14px" data-act="retry">${esc(t('retry'))}</button></div></div>`;
+}
+async function fetchBoard() {
+  const { data, error } = await SB.rpc('dx_courier_board', { tok: tok() });
+  if (error) throw error;
+  return data || {};
+}
+async function loadAll() {
+  const [b, s] = await Promise.all([fetchBoard(), SB.from('dx_settings').select('data').eq('id', 1).single()]);
+  applyBoard(b);
+  if (!s.error && s.data) S.set = s.data.data;
+}
+function applyBoard(b) { S.me = b.me || S.me; S.active = b.active || []; S.done = b.done || []; S.cancelled = b.cancelled || []; S.wallet = b.wallet || S.wallet; }
+const wsig = w => (w ? [w.available, w.today, w.open ? w.open.id + w.open.status : '-', (w.history || []).map(h => h.id + h.status).join(',')].join('|') : '');
+function listen() {
+  if (!SB.channel || !S.me) return;
+  SB.channel('dx-courier')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'dx_pulse', filter: 'topic=eq.c_' + S.me.id }, () => queueResync())
+    .subscribe(st => { S.live = st === 'SUBSCRIBED'; renderLive(); if (st === 'SUBSCRIBED') queueResync(0); });
+}
+const sig = (a, d) => (a || []).map(o => o.id + ':' + o.status).join('|') + '/' + (d || []).map(o => o.id).join('|');
+let rsTimer = 0, rsBusy = false, rsAgain = false;
+function queueResync(ms) { clearTimeout(rsTimer); rsTimer = setTimeout(resync, ms == null ? 120 : ms); }
+async function resync() {
+  if (rsBusy) { rsAgain = true; return; }
+  if (!tok()) return;
+  rsBusy = true;
+  try {
+    const b = await fetchBoard(), act = b.active || [], dn = b.done || [];
+    const had = new Set(S.active.map(o => o.id)), has = new Set(act.map(o => o.id));
+    const added = act.filter(o => !had.has(o.id));
+    const gone = S.active.filter(o => !has.has(o.id) && !dn.some(x => x.id === o.id));
+    const changed = sig(S.active, S.done) !== sig(act, dn) || wsig(S.wallet) !== wsig(b.wallet);
+    const was = S.wallet && S.wallet.open;
+    applyBoard(b);
+    if (changed) renderMain();
+    added.forEach(alertNew);
+    payoutNews(was, S.wallet);
+    gone.forEach(o => toast(t((b.cancelled || []).indexOf(o.id) >= 0 ? 'goneCancelled' : 'goneMoved', { n: o.id }), true));
+  } catch (e) { if (noSession(e)) sessionEnded(); /* otherwise keep what we have */ }
+  finally { rsBusy = false; if (rsAgain) { rsAgain = false; queueResync(0); } }
+}
+function pollLoop() { resync().finally(() => setTimeout(pollLoop, S.live ? 60000 : 15000)); }
+function payoutNews(was, w) {   // what the restaurant did with this courier's open request
+  if (!was || !w) return;
+  const now = w.open && w.open.id === was.id ? w.open : (w.history || []).find(h => h.id === was.id);
+  if (!now || now.status === was.status) return;
+  if (now.status === 'approved') { toast(t('tApproved')); beep(); }
+  else if (now.status === 'paid') toast(t('tPaid', { sum: mine(now.amount) }));
+  else if (now.status === 'rejected') toast(t('tRejected'), true);
+  try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) { /* ignore */ }
+}
+async function cashout(btn) {
+  btn.disabled = true;
+  try {
+    const { data, error } = await SB.rpc('dx_courier_cashout', { tok: tok() });
+    if (error) throw error;
+    S.wallet = Object.assign({}, S.wallet, data); renderMain(); toast(t('tSent'));
+  } catch (e) { walletFailed(e); }
+}
+async function cashCancel(id) {
+  try {
+    const { data, error } = await SB.rpc('dx_courier_cashout_cancel', { tok: tok(), payout_id: +id });
+    if (error) throw error;
+    S.wallet = Object.assign({}, S.wallet, data); renderMain(); toast(t('tCancelled'));
+  } catch (e) { walletFailed(e); }
+}
+function walletFailed(e) {
+  if (noSession(e)) { sessionEnded(); return; }
+  const m = String((e && e.message) || e || ''), w = S.wallet || {};
+  toast(m === 'below_min' ? t('eBelowMin', { min: ming(w.min || 50000) }) : m === 'open_request' ? t('eOpen') : m === 'not_pending' ? t('eNotPending') : /fetch|network/i.test(m) ? t('errNet') : m, true);
+  queueResync(0); renderMain();
+}
+function alertNew(o) {
+  S.fresh[o.id] = Date.now(); renderMain();
+  beep(); try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) { /* ignore */ }
+  toast(t('newToast', { n: o.id }), true);
+}
+async function markDone(id) {
+  try {
+    const { data, error } = await SB.rpc('dx_courier_done', { tok: tok(), order_id: +id });
+    if (error) throw error;
+    S.active = S.active.filter(o => o.id !== +id);
+    if (!S.done.some(o => o.id === +id)) S.done.unshift(data);
+    renderMain(); toast(t('doneToast', { n: id }));
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ignore */ }
+    queueResync(400);
+  } catch (e) {
+    if (noSession(e)) { sessionEnded(); return; }
+    const m = String((e && e.message) || e || '');
+    toast(m === 'not_yours' ? t('eNotYours') : m === 'cancelled' ? t('eCancelled') : /fetch|network/i.test(m) ? t('errNet') : m, true);
+    renderMain(); queueResync(0);
+  }
+}
+
+/* ------------------------------------------------------------------- sound */
+let AC = null;
+function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+function beep() {
+  if (!S.sound) return; unlockAudio(); if (!AC) return;
+  try {
+    const now = AC.currentTime;
+    [[880, 0], [1320, .18], [880, .36]].forEach(([f, d]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, now + d);
+      g.gain.exponentialRampToValueAtTime(0.35, now + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, now + d + .16);
+      o.connect(g); g.connect(AC.destination); o.start(now + d); o.stop(now + d + .18);
+    });
+  } catch (e) { /* ignore */ }
+}
+
+/* ------------------------------------------------------------------ render */
+function renderLive() { const el = $('#live'); if (!el) return; const l = S.live ? t('live') : t('connecting'); el.classList.toggle('on', S.live); el.querySelector('span').textContent = l; el.title = l; }
+function render() {
+  document.documentElement.lang = S.lang;
+  $('#barLabel').textContent = t('title');
+  $('#lang').innerHTML = ['uz', 'ru'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('');
+  const sb = $('#soundBtn'), sl = S.sound ? t('soundOn') : t('soundOff');
+  sb.innerHTML = S.sound ? I.bell : I.belloff; sb.classList.toggle('off', !S.sound); sb.setAttribute('aria-label', sl); sb.title = sl;
+  renderLive(); renderMain();
+}
+function card(o) {
+  const fresh = S.fresh[o.id] && Date.now() - S.fresh[o.id] < 2500;
+  const zone = zoneName(o.zone), items = (o.lines || []).reduce((s, l) => s + l.q, 0);
+  const maps = o.lat != null && o.lon != null
+    ? `<a class="ghost sm" href="${yandexUrl(o.lat, o.lon)}" target="_blank" rel="noopener">${I.pin}${esc(t('openYandex'))}</a><a class="ghost sm" href="${googleUrl(o.lat, o.lon)}" target="_blank" rel="noopener">${esc(t('openGoogle'))}</a>`
+    : (o.address ? `<a class="ghost sm" href="${yandexSearch(o.address + (zone ? ', ' + zone : ''))}" target="_blank" rel="noopener">${I.pin}${esc(t('searchMap'))}</a>` : '');
+  return `<article class="dcard${fresh ? ' fresh' : ''}" data-order="${o.id}">
+    <header class="dhead"><span class="no">#${o.id}</span><span class="since">${esc(t('since', { t: tkTime(o.handed_at || o.created_at) }))}</span></header>
+    <p class="who">${esc(o.name)}</p>
+    <a class="call" href="tel:+998${esc(o.phone)}">${I.phone}<span>${esc(fullPhone(o.phone))}</span><small>${esc(t('call'))}</small></a>
+    <div class="addr"><p>${esc(o.address)}</p>${o.landmark ? `<p class="muted">${esc(t('landmark'))}: ${esc(o.landmark)}</p>` : ''}${zone ? `<p class="muted">${esc(zone)}</p>` : ''}</div>
+    ${maps ? `<div class="maps">${maps}</div>` : ''}
+    ${o.when_slot && o.when_slot !== 'asap' ? `<p class="slot">${I.clock}${esc(t('slot', { w: whenText(o.when_slot) }))}</p>` : ''}
+    <p class="pay ${o.pay === 'card' ? 'card' : 'cash'}">${esc(o.pay === 'card' ? t('payCard', { sum: money(o.total) }) : t('payCash', { sum: money(o.total) }))}</p>
+    <details class="lines"><summary>${esc(t('itemsN', { n: items }))}${o.sticks ? ' · ' + esc(t('sticksN', { n: o.sticks })) : ''}</summary>
+      <ul>${(o.lines || []).map(l => `<li><span>${l.q} × ${esc(S.lang === 'ru' ? l.ru : l.uz)}</span></li>`).join('')}</ul></details>
+    ${o.comment ? `<p class="comment">${esc(o.comment)}</p>` : ''}
+    <button class="done" data-act="done" data-id="${o.id}">${I.check}${esc(t('delivered'))}</button>
+  </article>`;
+}
+const shortDate = iso => { try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit' }).format(new Date(iso)).replace('/', '.') + ' ' + tkTime(iso); } catch (e) { return tkTime(iso); } };
+function payRates() {   // "Qo‘rg‘ontepa shahri 10 ming, …, Qorasuv 20 ming so‘m (namuna)"
+  const zs = (S.set && S.set.zones) || []; if (!zs.length) return '';
+  const short = n => mingParts(n).map(([v, u]) => (u ? v + '\u00a0' + t(u) : String(v))).join(' ');
+  const sample = ((S.set && S.set.sample) || []).indexOf('zones') >= 0;
+  return zs.map(z => `${L(z)} ${short(z.courierPay != null ? z.courierPay : z.fee)}`).join(', ') + '\u00a0' + t('sum') + (sample ? ` (${t('sample')})` : '');
+}
+function walletCard() {
+  const w = S.wallet; if (!w) return '';
+  const min = w.min || 50000, av = w.available || 0, open = w.open;
+  const state = open ? open.status : av >= min ? 'ready' : 'low';
+  const note = {
+    approved: [I.check, t('cashApproved', { sum: mine(open && open.amount) })],
+    pending: [I.clock, t('cashSent', { sum: mine(open && open.amount) })],
+    ready: [I.check, t('cashReady')],
+    low: [I.lock, S.hide ? t('cashNeedHidden', { min: ming(min) }) : t('cashNeed', { min: ming(min), sum: ming(min - av) })]
+  }[state];
+  const extra = state === 'ready' ? `<button class="cashout" data-act="cashout">${I.cashout}${esc(t('cashout'))}</button>`
+    : state === 'pending' ? `<button class="w-cancel" data-act="cashcancel" data-id="${open.id}">${esc(t('cashCancel'))}</button>`
+    : state === 'low' ? `<div class="w-bar" role="progressbar" aria-label="${esc(t('cashout'))}" aria-valuemin="0" aria-valuemax="${min}" aria-valuenow="${av}"><i style="width:${Math.max(3, Math.min(100, Math.round(av / min * 100)))}%"></i></div>` : '';
+  const rates = payRates();
+  return `<section class="wallet ${state}" aria-label="${esc(t('walletTitle'))}"><div class="w-row"><span class="w-ic">${I.wallet}</span>
+      <div class="w-main"><p class="w-label">${esc(t('walletTitle'))}</p><p class="w-sum">${mineHtml(av)}</p></div>
+      <button class="w-eye" data-act="eye" aria-pressed="${S.hide}" aria-label="${esc(t(S.hide ? 'showSum' : 'hideSum'))}" title="${esc(t(S.hide ? 'showSum' : 'hideSum'))}">${S.hide ? I.eyeoff : I.eye}</button>
+      <p class="w-note">${note[0]}<span>${esc(note[1])}</span></p></div>
+    ${extra}${rates ? `<details class="w-how"><summary>${esc(t('howTitle'))}${I.down}</summary><p>${esc(t('howText', { rates, min: ming(min) }))}</p></details>` : ''}</section>`;
+}
+function renderMain() {
+  const v = $('#view'); if (!v || !S.me) return;
+  const cash = S.done.filter(o => o.pay === 'cash').reduce((s, o) => s + (o.total || 0), 0);
+  const hist = (S.wallet && S.wallet.history) || [];
+  const today = (S.wallet && S.wallet.today) || 0;
+  v.innerHTML = `<section class="hello"><div><p class="muted">${esc(t('title'))}</p><h1>${esc(S.me.name)}</h1></div><button class="ghost sm" data-act="logout">${esc(t('logout'))}</button></section>
+    ${walletCard()}
+    <div class="stats"><div class="stat road${S.active.length ? ' on' : ''}"><b>${S.active.length}</b><span>${esc(t('sRoad'))}</span></div>
+      <div class="stat"><b>${S.done.length}</b><span>${esc(t('sDone'))}</span></div>
+      <div class="stat earn"><b class="amt">${today && !S.hide ? '+' : ''}${mineHtml(today)}</b><span>${esc(t('sEarn'))}</span></div>
+      <div class="stat cash"><b class="amt">${mingHtml(cash)}</b><span>${esc(t('sCash'))}</span></div></div>
+    <h2 class="sec">${esc(t('secRoad'))} <span>${S.active.length}</span></h2>
+    ${S.active.length ? S.active.map(card).join('') : `<p class="empty">${esc(t('empty'))}</p>`}
+    ${S.done.length ? `<h2 class="sec">${esc(t('secDone'))} <span>${S.done.length}</span></h2><ul class="donel">${S.done.map(o => `<li><b>#${o.id}</b><span class="muted">${esc(tkTime(o.done_at))}, ${esc(o.pay === 'card' ? t('card') : t('cash'))}</span><span class="r">${esc(money(o.total))}${o.courier_pay ? `<em>+${esc(S.hide ? MASK : mingParts(o.courier_pay).map(([x, u]) => (u ? x + '\u00a0' + t(u) : String(x))).join(' '))}</em>` : ''}</span></li>`).join('')}</ul>` : ''}
+    ${hist.length ? `<h2 class="sec">${esc(t('payHistory'))}</h2><ul class="payl">${hist.map(h => `<li><span class="muted">${esc(shortDate(h.created_at))}</span><b>${esc(mine(h.amount))}</b><span class="st ${esc(h.status)}">${esc(t('hs_' + h.status))}</span></li>`).join('')}</ul>` : ''}`;
+}
+
+/* ------------------------------------------------------------------ events */
+let toastTimer = 0;
+function toast(msg, red) { const el = $('#toast'); el.textContent = msg; el.classList.toggle('red', !!red); el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
+function confirmTap(btn, label, fn) {
+  if (btn.dataset.armed === '1') { fn(); return; }
+  btn.dataset.armed = '1'; const old = btn.innerHTML; btn.innerHTML = I.check + esc(label); btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.innerHTML = old; btn.classList.remove('armed'); } }, 3500);
+}
+function typePin(d) { if (S.busy || !S.who) return; if (d === 'back') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 8) S.pin += d; showLogin(); }
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const a = el.dataset.act;
+  switch (a) {
+    case 'lang': S.lang = el.dataset.v === 'ru' ? 'ru' : 'uz'; store.set('lang', S.lang); if ($('#app').hidden) showLogin(); else render(); break;
+    case 'sound': S.sound = !S.sound; store.set('sound', S.sound); if (S.sound) { unlockAudio(); beep(); } render(); break;
+    case 'who': S.who = el.dataset.id || null; S.pin = ''; showLogin(); break;
+    case 'relist': S.list = null; showLogin(); loadList().then(() => showLogin()); break;
+    case 'pin': typePin(el.dataset.v); break;
+    case 'pinback': typePin('back'); break;
+    case 'pingo': tryLogin(); break;
+    case 'done': confirmTap(el, t('deliveredConfirm'), () => { el.disabled = true; markDone(el.dataset.id); }); break;
+    case 'cashout': cashout(el); break;
+    case 'eye': S.hide = !S.hide; store.set('hide', S.hide); renderMain(); { const b = $('.w-eye'); if (b) b.focus(); } break;
+    case 'cashcancel': el.disabled = true; cashCancel(el.dataset.id); break;
+    case 'logout': { const old = tok(); dropSession(); SB.rpc('dx_logout', { tok: old }).then(() => location.reload(), () => location.reload()); break; }
+    case 'retry': start(); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if ($('#login').hidden || !S.who || !$('#dots')) return;
+  if (/^\d$/.test(e.key)) { typePin(e.key); e.preventDefault(); }
+  else if (e.key === 'Backspace') { typePin('back'); e.preventDefault(); }
+  else if (e.key === 'Enter') { tryLogin(); e.preventDefault(); }
+});
+
+if (inTG) { try { TGW.ready(); TGW.expand(); if (TGW.isVersionAtLeast && TGW.isVersionAtLeast('6.1')) TGW.setHeaderColor('#000000'); } catch (e) { /* older Telegram */ } }
+if (!SB) { document.body.innerHTML = '<p style="padding:24px">Supabase ulanmadi. Internetni tekshirib, sahifani yangilang.</p>'; } else start();
+})();
+</script>
+</body>
+</html>
