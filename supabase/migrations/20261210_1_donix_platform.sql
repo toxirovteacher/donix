@@ -325,10 +325,10 @@ insert into public.dx_items (id, cat, uz, ru, comp_uz, comp_ru, price, pcs, tag,
   ('sn-nuggets', 'snack', 'Naggets', 'Наггетсы', '', '', 20000, null, null, null, 2),
   ('sn-legs', 'snack', 'Oyoqcha', 'Куриные ножки', '', '', 25000, null, null, null, 3),
   ('sn-bites', 'snack', 'Bayts', 'Байтс', '', '', 25000, null, null, null, 4),
-  ('sc-ketchup', 'sauce', 'Ketchup', 'Кетчуп', '', '', 3000, null, null, null, 0),
-  ('sc-cheese', 'sauce', 'Pishloqli sous', 'Сырный соус', '', '', 3000, null, null, null, 1),
-  ('sc-garlic', 'sauce', 'Sarimsoqli sous', 'Чесночный соус', '', '', 3000, null, null, null, 2),
-  ('sc-jalapeno', 'sauce', 'Xalapeno', 'Халапеньо', '', '', 3000, null, null, null, 3)
+  ('sc-ketchup', 'sauce', 'Ketchup', 'Кетчуп', '', '', 3000, null, null, 'img/m/sc-ketchup.webp', 0),
+  ('sc-cheese', 'sauce', 'Pishloqli sous', 'Сырный соус', '', '', 3000, null, null, 'img/m/sc-cheese.webp', 1),
+  ('sc-garlic', 'sauce', 'Sarimsoqli sous', 'Чесночный соус', '', '', 3000, null, null, 'img/m/sc-garlic.webp', 2),
+  ('sc-jalapeno', 'sauce', 'Xalapeno', 'Халапеньо', '', '', 3000, null, null, 'img/m/sc-jalapeno.webp', 3)
 on conflict (id) do update set cat = excluded.cat, uz = excluded.uz, ru = excluded.ru, comp_uz = excluded.comp_uz, comp_ru = excluded.comp_ru,
   price = excluded.price, pcs = excluded.pcs, tag = excluded.tag, img = excluded.img, sort = excluded.sort, updated_at = now();
 

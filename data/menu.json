@@ -423,7 +423,8 @@
    "uz": "Ketchup",
    "ru": "Кетчуп",
    "price": 3000,
-   "sort": 0
+   "sort": 0,
+   "img": "img/m/sc-ketchup.webp"
   },
   {
    "id": "sc-cheese",
@@ -431,7 +432,8 @@
    "uz": "Pishloqli sous",
    "ru": "Сырный соус",
    "price": 3000,
-   "sort": 1
+   "sort": 1,
+   "img": "img/m/sc-cheese.webp"
   },
   {
    "id": "sc-garlic",
@@ -439,7 +441,8 @@
    "uz": "Sarimsoqli sous",
    "ru": "Чесночный соус",
    "price": 3000,
-   "sort": 2
+   "sort": 2,
+   "img": "img/m/sc-garlic.webp"
   },
   {
    "id": "sc-jalapeno",
@@ -447,7 +450,8 @@
    "uz": "Xalapeno",
    "ru": "Халапеньо",
    "price": 3000,
-   "sort": 3
+   "sort": 3,
+   "img": "img/m/sc-jalapeno.webp"
   }
  ]
 }
