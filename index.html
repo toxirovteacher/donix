@@ -73,6 +73,7 @@ input,textarea{font:inherit;color:inherit}
 .facts{position:relative;margin-top:10px}
 .fact{display:inline-flex;vertical-align:top;align-items:center;gap:7px;min-height:32px;margin:0 8px 8px 0;padding:4px 12px;border-radius:999px;background:rgba(22,19,17,.86);border:1px solid var(--line);font-size:13px;line-height:1.3;color:var(--cream)}
 .fact .ic{width:16px;height:16px;color:var(--yellow)}
+.fact.free{background:var(--yellow);border-color:var(--yellow);color:#000;font-weight:700}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px rgba(61,190,115,.18)}
 .dot.off{background:var(--flame-hot);box-shadow:0 0 0 3px rgba(240,88,42,.2)}
 .hero .snote{max-width:44ch;margin-top:2px;color:var(--dust-2);font-size:12.5px;line-height:1.4}
@@ -438,7 +439,7 @@ const T = {
     pcs: '{n} dona', add: '{name}: savatga qo‘shish', remove: 'Bittaga kamaytirish', more: 'Ko‘paytirish', less: 'Kamaytirish',
     soldOut: 'Tugagan', soon: 'Tez kunda', soldOutLong: 'Bu taom hozir tugagan.', soonLong: 'Bu taom tez kunda menyuga qo‘shiladi.',
     tag_hit: 'Xit', tag_new: 'Yangi', tag_spicy: 'Achchiq', tag_big: 'Katta set',
-    promoSets: 'Bo‘mba set', promoSetsSub: '6 tasi 1 narxda: {x}', promoFree: 'Bepul yetkazish', promoFreeSub: '{x}dan oshgan buyurtmalarga',
+    promoSets: 'Bo‘mba set', promoSetsSub: '6 tasi 1 narxda: {x}', promoFree: 'Bepul yetkazish', promoFreeSub: '{x}dan oshgan buyurtmalarga', promoFreeAll: 'Har bir buyurtmaga, hech qanday qo‘shimcha to‘lovsiz',
     promoNew: 'Yangi: {name}', promoHit: 'Eng ko‘p olinadi: {name}',
     trackChip: 'Buyurtma #{n}:', view: 'Ko‘rish', again: 'Oxirgi buyurtma', againBtn: 'Takrorlash',
     againSkipped: 'Tugagani uchun qo‘shilmadi: {list}', againDone: 'Oxirgi buyurtma savatga qo‘shildi',
@@ -490,7 +491,7 @@ const T = {
     pcs: '{n} шт', add: '{name}: добавить в корзину', remove: 'Убрать одну', more: 'Больше', less: 'Меньше',
     soldOut: 'Нет в наличии', soon: 'Скоро', soldOutLong: 'Это блюдо сейчас закончилось.', soonLong: 'Это блюдо скоро появится в меню.',
     tag_hit: 'Хит', tag_new: 'Новинка', tag_spicy: 'Острое', tag_big: 'Большой сет',
-    promoSets: 'Сет «Бомба»', promoSetsSub: '6 позиций по цене одной: {x}', promoFree: 'Бесплатная доставка', promoFreeSub: 'для заказов от {x}',
+    promoSets: 'Сет «Бомба»', promoSetsSub: '6 позиций по цене одной: {x}', promoFree: 'Бесплатная доставка', promoFreeSub: 'для заказов от {x}', promoFreeAll: 'Для каждого заказа, без доплат',
     promoNew: 'Новинка: {name}', promoHit: 'Чаще всего берут: {name}',
     trackChip: 'Заказ #{n}:', view: 'Открыть', again: 'Последний заказ', againBtn: 'Повторить',
     againSkipped: 'Нет в наличии, не добавлено: {list}', againDone: 'Последний заказ добавлен в корзину',
@@ -795,7 +796,8 @@ function factsHTML() {
   f.push(`<span class="fact"><span class="dot${open ? '' : ' off'}"></span>${esc(open ? t('openUntil', { t: h.close }) : t('closedOpens', { t: h.open }))}</span>`);
   f.push(`<span class="fact">${I.scooter}${esc(t('eta', { a: eta.min, b: eta.max }))}</span>`);
   if (set('minOrder')) f.push(`<span class="fact">${esc(t('minChip', { x: money(set('minOrder')) }))}</span>`);
-  if (set('freeFrom')) f.push(`<span class="fact">${esc(t('freeChip', { x: money(set('freeFrom')) }))}</span>`);
+  if (allFree()) f.push(`<span class="fact free">${esc(t('freeReached'))}</span>`);
+  else if (set('freeFrom')) f.push(`<span class="fact">${esc(t('freeChip', { x: money(set('freeFrom')) }))}</span>`);
   return f.join('');
 }
 function renderHero() {
@@ -833,7 +835,8 @@ function renderPromos() {
   const pcs = sets.map(s => s.pcs).filter(Boolean);
   const banner = (attrs, cls, title, sub, media) => `<button class="promo${cls}" ${attrs}><span class="promo-t"><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="promo-m" aria-hidden="true">${media}</span></button>`;
   if (sets.length) p.push(banner('data-act="cat" data-cat="sets"', '', t('promoSets'), t('promoSetsSub', { x: money(minSet), a: pcs.length ? Math.min.apply(null, pcs) : '', b: pcs.length ? Math.max.apply(null, pcs) : '' }), photo(sets[sets.length - 1], SZ.promo)));
-  if (set('freeFrom')) p.push(banner('data-act="cat" data-cat="sets"', ' sunny', t('promoFree'), t('promoFreeSub', { x: money(set('freeFrom')) }), I.scooter));
+  if (allFree()) p.splice(0, 0, banner('data-act="tomenu"', ' sunny', t('promoFree'), t('promoFreeAll'), I.scooter));
+  else if (set('freeFrom')) p.push(banner('data-act="cat" data-cat="sets"', ' sunny', t('promoFree'), t('promoFreeSub', { x: money(set('freeFrom')) }), I.scooter));
   if (newIt) p.push(banner(`data-act="open" data-id="${esc(newIt.id)}"`, '', t('promoNew', { name: nm(newIt) }), money(newIt.price), photo(newIt, SZ.promo)));
   if (hitIt) p.push(banner(`data-act="open" data-id="${esc(hitIt.id)}"`, '', t('promoHit', { name: nm(hitIt) }), money(hitIt.price), photo(hitIt, SZ.promo)));
   $('#promos').innerHTML = p.length ? railHTML('promos', p, t('promoSets')) : '';
@@ -930,6 +933,7 @@ const count = () => Object.keys(S.cart).reduce((a, id) => a + (S.cart[id] || 0),
 const cartLines = () => Object.keys(S.cart).filter(id => ITEMS[id] && S.cart[id] > 0).map(id => ({ it: ITEMS[id], q: S.cart[id] }));
 const subtotal = () => cartLines().reduce((s, l) => s + (l.it.price || 0) * l.q, 0);
 const zones = () => set('zones') || [];
+const allFree = () => zones().length > 0 && zones().every(z => !z.fee);
 const zoneById = id => zones().find(z => z.id === id) || zones()[0] || { id: 'city', fee: 0, uz: '', ru: '' };
 const feeFor = (type, zid, sub) => (type !== 'delivery' || sub >= (set('freeFrom') || Infinity) ? 0 : (zoneById(zid).fee || 0));
 function addToCart(id, d) {
@@ -1041,7 +1045,7 @@ const SHEETS = {
     if (inTG && TG.requestContact && tgv('6.9')) b += `<p style="margin-top:8px"><button class="linkbtn" data-act="tgphone">${esc(t('shareTgPhone'))}</button></p>`;
     b += '</div></div>';
     if (c.type === 'delivery') {
-      b += `<div class="group"><span class="lbl">${esc(t('zone') + sampleMark('zones'))}</span><div class="opts one">${zones().map(z => `<button class="opt" data-act="co" data-k="zone" data-v="${esc(z.id)}" aria-pressed="${c.zone === z.id}"><span>${esc(L(z))}</span><small>${esc(sub >= (set('freeFrom') || Infinity) ? t('free') : money(z.fee))}</small></button>`).join('')}</div>`;
+      b += `<div class="group"><span class="lbl">${esc(t('zone') + sampleMark('zones'))}</span><div class="opts one">${zones().map(z => `<button class="opt" data-act="co" data-k="zone" data-v="${esc(z.id)}" aria-pressed="${c.zone === z.id}"><span>${esc(L(z))}</span><small>${esc(!z.fee || sub >= (set('freeFrom') || Infinity) ? t('free') : money(z.fee))}</small></button>`).join('')}</div>`;
       if (c.zoneMsg) b += `<p class="${c.zoneMsg === 'zoneOut' ? 'warn' : 'ok-note'}">${esc(t(c.zoneMsg))}</p>`;
       b += locBox(c);
       b += `<div class="field${c.err.address ? ' has-err' : ''}"><label for="co-addr">${esc(t('address'))}</label><input id="co-addr" class="inp" data-co="address" autocomplete="street-address" placeholder="${esc(t('addressPh'))}" value="${esc(c.address)}">${err('address')}</div>`;
