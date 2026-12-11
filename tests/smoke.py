@@ -17,6 +17,7 @@ sql = open(os.path.join(e2e.REPO, 'supabase/migrations/20261210_1_donix_platform
 SET = json.loads(sql.split("insert into public.dx_settings (id, data) values (1, '", 1)[1].split("'::jsonb)", 1)[0].replace("''", "'"))
 SET['cashoutMin'] = 50000
 for z in SET['zones']: z['courierPay'] = z.get('courierPay', z['fee']); z['fee'] = 0   # delivery is free at Donix (11 Dec)
+SET['minOrder'] = 20000; SET['sample'] = [k for k in SET['sample'] if k != 'minOrder']   # minimum order for delivery: 20 000 (11 Dec)
 
 def seed():
     items = [dict({'comp_uz': '', 'comp_ru': '', 'pcs': None, 'tag': None, 'img': None, 'soon': False, 'grams': None}, **i,

@@ -14,6 +14,7 @@ from their own phone. It is the Sushi Xan platform (toxirovteacher/sushi-xan) wi
   (schema `dx_private`), so nothing is shared with Sushi Xan. PINs are stored only as hashes. Add a courier or
   change a PIN in the Supabase SQL editor: `select dx_private.dx_set_person('courier', 'Name', '<pin>', 4);`
 
-Status: demo. Opening hours, delivery time, minimum order and delivery zones are sample values (marked "namuna" on
-the site) until the owner confirms them. Telegram bots are not connected yet; the panel can still forward new orders
+Status: demo. Delivery is free, and the minimum order for delivery is 20 000 so'm (both set by A'zamjon on 11 Dec;
+pickup has no minimum). Opening hours, delivery time and delivery zones are sample values (marked "namuna" on the
+site) until the owner confirms them. Telegram bots are not connected yet; the panel can still forward new orders
 to a Telegram chat from its own device (Sozlamalar).
